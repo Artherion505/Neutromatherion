@@ -1,0 +1,74 @@
+{
+  "mode": "exploratory SN+BAO background fit; no CDM; fixed baryon and neutrino densities",
+  "budget": {
+    "Omega_b": 0.045653061224489803,
+    "Omega_nu_massive": 0.001301826690877279,
+    "Omega_cdm": 0.0,
+    "Omega_m": 0.04695488791536708
+  },
+  "H0_km_s_Mpc_assumed": 70.0,
+  "Omega_b_h2_reference": 0.02237,
+  "g_GeV_inv": 0.0,
+  "h_GeV_inv": 1e-40,
+  "Omega_Theta0": 2.128436344e-22,
+  "Z_Theta": 1.0,
+  "quartic_strength_lambda_Mpl2_over_H02": 1.57226359,
+  "lambda_N": 5.910695368932223e-121,
+  "quartic_strength_selection": {
+    "method": "Same-data coarse grid followed by bounded local Nelder-Mead optimization",
+    "coarse_mass_ratios": [0.5, 0.858489, 1.3, 2.0, 3.3],
+    "coarse_quartic_strengths": [0.1, 0.3, 1.0, 3.0, 10.0],
+    "local_mass_ratio_bounds": [0.1, 3.3],
+    "local_quartic_strength_bounds": [0.3, 3.0],
+    "local_start": [0.858489, 1.0],
+    "local_evaluations": 45,
+    "local_success": true,
+    "local_best_chi2": 2496.167928
+  },
+  "neutrino_masses_eV": [
+    0.06,
+    0.0,
+    0.0
+  ],
+  "neff": 3.046,
+  "SN_points": 1590,
+  "BAO_points": 13,
+  "redshift_grid_size": 1201,
+  "mass_ratio_interval": [
+    0.3,
+    3.3
+  ],
+  "mass_grid_points": 9,
+  "best": {
+    "m_phi_over_H0": 1.3452136950646942,
+    "chi2_sn": 1901.1886377086328,
+    "chi2_bao": 594.9792780842721,
+    "chi2_total": 2496.1679157929048,
+    "profiled_sn_intercept": -19.18566014558713,
+    "profiled_c_over_H0_rd": 35.50677589236248,
+    "initial_N_GeV": 8.04978579101966e+18,
+    "at_search_boundary": false,
+    "R_Theta_today": 0.052471800045097834,
+    "clock_dust_speed_squared_today": 0.9475281999549021,
+    "q0": 0.6162635263594025,
+    "w_N_today": 0.08130808672503817
+  },
+  "reference_mass": {
+    "m_phi_over_H0": 0.858489,
+    "chi2_sn": 2032.6295730510576,
+    "chi2_bao": 526.3175728854493,
+    "chi2_total": 2558.947145936507,
+    "profiled_sn_intercept": -19.166991061145342,
+    "profiled_c_over_H0_rd": 36.709406366288476,
+    "initial_N_GeV": 8.641911374960869e+18
+  },
+  "lcdm_saved_chi2_same_data": 1416.183,
+  "limitations": [
+    "Exploratory fit to SN and BAO data already used in the project; not an independent test.",
+    "Omega_b h^2 is an external standard-cosmology reference and H0=70 is assumed.",
+    "The BAO scale c/(H0*r_d) is profiled freely; r_d is not predicted by this fit.",
+    "The quartic strength was selected using the same SN+BAO data before this fixed-strength mass profile; it is not an independent prediction.",
+    "The present R_Theta is a local clock-dust diagnostic, not global stability.",
+    "No CMB spectra, perturbation growth, or galaxy dynamics are fitted here."
+  ]
+}

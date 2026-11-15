@@ -1,22 +1,35 @@
 from contextlib import redirect_stdout
+from dataclasses import replace
+import importlib.util
 from io import StringIO
 from math import pi
 import unittest
 
 import numpy as np
+from scipy.optimize import brentq
 
 from flrw_fiducial import run_fiducial_check
 from flrw_slowroll import solve_slow_roll_history
 from flrw_perturbations import (
     assemble_coupled_dust_scalar_mode,
+    assemble_coupled_dust_photon_scalar_mode,
     assemble_h_zero_dust_scalar_mode,
+    scalar_temperature_polarization_transfers_from_mode_grid,
+    solve_coupled_scalar_mode,
+    solve_coupled_scalar_mode_grid,
+    standard_radiation_adiabatic_initial_conditions,
+    unlensed_scalar_temperature_cls_from_mode_grid,
+    unlensed_scalar_temperature_polarization_cls_from_mode_grid,
     canonical_scalar_stress_moments,
     clock_field_perturbation_rhs,
+    clock_dust_local_characteristics,
+    clock_kinetic_local_characteristics,
     clock_interaction_current_divergence_perturbation,
     collisionless_fourier_transport_rhs,
     collisionless_hamiltonian_force_multipoles,
     collisionless_multipole_streaming_rhs,
     coupled_massive_worldline_hilbert_stress_tensor,
+    coupled_radiation_adiabatic_initial_conditions,
     coupled_pressureless_matter_scalar_rhs,
     coupled_pressureless_matter_scalar_source_perturbation,
     coupled_pressureless_matter_stress_moments,
@@ -30,7 +43,11 @@ from flrw_perturbations import (
     isotropic_fluid_scalar_source,
     isotropic_fluid_scalar_source_perturbation,
     modeled_matter_clock_current_divergence_perturbation,
+    newtonian_gauge_conservation_residuals,
     newtonian_gauge_metric_constraints,
+    neutromatherion_material_geometry,
+    material_geometry_hamiltonian,
+    material_geometry_phase_space_flow,
     neutrino_background_dispersion_stress_moments,
     neutrino_energy_local,
     neutrino_dispersion_interaction_stress_multipoles,
@@ -45,7 +62,10 @@ from flrw_perturbations import (
     neutrino_scalar_source_perturbation,
     neutrino_scalar_source_spatial_metric_measure_response,
     neutrino_worldline_hilbert_background_response_moments,
+    neutrino_worldline_hilbert_clock_contact_transport_source,
     neutrino_worldline_hilbert_clock_frame_response_moments,
+    neutrino_null_hilbert_clock_frame_response_moments,
+    neutrino_worldline_hilbert_anisotropic_stress_prime,
     neutrino_worldline_hilbert_contact_stress_multipoles,
     neutrino_worldline_hilbert_spatial_metric_response_moments,
     neutrino_worldline_hilbert_stress_multipoles,
@@ -57,6 +77,7 @@ from flrw_perturbations import (
     photon_interaction_background_response_moments,
     photon_interaction_clock_frame_stress_response_moments,
     photon_interaction_hilbert_clock_frame_contact_moments,
+    photon_clock_frame_contact_transport_source,
     photon_interaction_stress_multipoles,
     photon_interaction_hilbert_stress_tensor,
     photon_maxwell_background_response_moments,
@@ -102,6 +123,221 @@ from flrw_coupled import (
 
 
 class CoupledFLRWTests(unittest.TestCase):
+    @unittest.skipUnless(
+        all(importlib.util.find_spec(module) is not None for module in ("camb", "matplotlib", "pandas")),
+        "The history runner requires CAMB, Matplotlib, and pandas.",
+    )
+    def test_stable_clock_scenario_accepts_zero_g_coupling(self):
+        from clock_instability_scan import OMEGA_M
+        from integrate_stable_clock_histories import _scenario_inputs
+
+        scenario = _scenario_inputs(0.8, 5, 2)
+        self.assertEqual(scenario["parameters"].g_GeV_inv, 0.0)
+        self.assertEqual(scenario["parameters"].h_GeV_inv, 1e-40)
+        self.assertEqual(scenario["parameters"].eta_GeV_inv, -1e-40)
+        self.assertEqual(scenario["massless_initial_parameters"].g_GeV_inv, 0.0)
+        self.assertAlmostEqual(scenario["history"]["H_over_H0"][-1], 1.0, places=6)
+        parameters = scenario["parameters"]
+        history = scenario["history"]
+        critical_density = scenario["critical_density"]
+        bare_matter_today = (
+            OMEGA_M * critical_density
+            - scenario["present"]["neutrinos"]["rho_massive_GeV4"]
+        ) / (1.0 + parameters.eta_GeV_inv * history["N_initial_GeV"])
+        clock_rate_today = np.sqrt(
+            2.0 * scenario["omega_theta0"] * critical_density / parameters.Z_theta
+        )
+        characteristics = clock_dust_local_characteristics(
+            history["N_GeV"][-1], bare_matter_today, clock_rate_today, parameters
+        )
+        self.assertAlmostEqual(characteristics["critical_density_ratio"], 0.8, places=8)
+        self.assertTrue(characteristics["clock_gradient_stable"])
+        legacy_scenario = _scenario_inputs(0.8, 5, 2, g_GeV_inv=1e-40)
+        self.assertEqual(legacy_scenario["parameters"].g_GeV_inv, 1e-40)
+        self.assertEqual(legacy_scenario["parameters"].eta_GeV_inv, 0.0)
+
+    def test_zero_g_reactio_sources_energy_independently_of_pressure(self):
+        coupling_h = 0.02
+        parameters = FLRWParameters(
+            m_phi_GeV=0.4, lambda_N=0.0, g_GeV_inv=0.0, h_GeV_inv=coupling_h
+        )
+        energy_density = 3.0
+        density_perturbation = 0.2 - 0.1j
+        for pressure_ratio in (0.0, 0.1, 1.0 / 3.0, 1.0):
+            with self.subTest(pressure_ratio=pressure_ratio):
+                self.assertAlmostEqual(
+                    isotropic_fluid_scalar_source(
+                        energy_density, pressure_ratio * energy_density, parameters
+                    ),
+                    -coupling_h * energy_density,
+                )
+                self.assertAlmostEqual(
+                    isotropic_fluid_scalar_source_perturbation(
+                        density_perturbation, pressure_ratio * density_perturbation,
+                        parameters,
+                    ),
+                    -coupling_h * density_perturbation,
+                )
+
+        self.assertAlmostEqual(
+            coupled_pressureless_matter_scalar_source_perturbation(
+                energy_density, density_perturbation, parameters
+            ),
+            -coupling_h * energy_density * density_perturbation,
+        )
+        for momentum, mass in ((0.0, 0.6), (0.6, 0.0), (0.3, 0.4)):
+            with self.subTest(momentum=momentum, mass=mass):
+                self.assertAlmostEqual(
+                    neutrino_scalar_source_per_particle(momentum, mass, parameters),
+                    -coupling_h * np.hypot(momentum, mass),
+                )
+
+        momenta = np.array([0.2, 0.4, 0.8])
+        weights = np.array([0.1, 0.2, 0.1])
+        multipoles = np.array([[0.3 + 0.1j], [0.2 - 0.1j], [0.1 + 0.2j]])
+        phase_space_weights = weights * momenta**2 / (2.0 * np.pi**2)
+        photon_energy = np.sum(2.0 * phase_space_weights * momenta * multipoles[:, 0])
+        self.assertAlmostEqual(
+            photon_scalar_source_from_distribution_multipoles(
+                momenta, weights, 0.0, multipoles, parameters
+            ),
+            -coupling_h * photon_energy,
+        )
+        for mass in (0.0, 0.4):
+            with self.subTest(integrated_neutrino_mass=mass):
+                neutrino_energy = np.sum(
+                    phase_space_weights * np.hypot(momenta, mass) * multipoles[:, 0]
+                )
+                self.assertAlmostEqual(
+                    neutrino_scalar_source_from_distribution_multipoles(
+                        momenta, weights, mass, multipoles, parameters
+                    ),
+                    -coupling_h * neutrino_energy,
+                )
+
+    def test_zero_g_background_source_separates_energy_components(self):
+        coupling_h = 0.02
+        parameters = FLRWParameters(
+            m_phi_GeV=0.4, lambda_N=0.0, g_GeV_inv=0.0, h_GeV_inv=coupling_h,
+            Mpl_GeV=1.0, neutrino_masses_GeV=(0.3, 0.0, 0.0),
+            N_eff=3.046, T_nu0_GeV=0.1,
+        )
+        initial = FLRWInitialConditions(
+            N_GeV=0.1, Ndot_GeV2=0.003, rho_m_bare_i_GeV4=0.4,
+            rho_gamma_i_GeV4=0.2, Theta_dot_i_GeV2=0.1,
+        )
+        state = [initial.N_GeV, initial.Ndot_GeV2, initial.Theta_i_GeV, initial.t_i_GeVinv]
+        background = background_quantities(0.0, state, parameters, initial)
+        for component, density in (
+            ("matter", background["rho_m_bare_GeV4"]),
+            ("photon", background["rho_gamma_bare_GeV4"]),
+            ("neutrino", background["rho_neutrino_uncoupled_GeV4"]),
+        ):
+            with self.subTest(component=component):
+                np.testing.assert_allclose(
+                    background[f"scalar_source_{component}_GeV3"],
+                    -coupling_h * density, rtol=1e-12, atol=0.0,
+                )
+        expected_total = sum(
+            background[f"scalar_source_{component}_GeV3"]
+            for component in ("matter", "photon", "neutrino")
+        )
+        np.testing.assert_allclose(
+            background["scalar_source_total_GeV3"], expected_total, rtol=1e-14
+        )
+        acceleration = background["H_GeV"] * rhs_log_scale_factor(
+            0.0, state, parameters, initial
+        )[1]
+        np.testing.assert_allclose(
+            acceleration,
+            -3.0 * background["H_GeV"] * initial.Ndot_GeV2
+            - potential_derivative(initial.N_GeV, parameters) - expected_total,
+            rtol=1e-12,
+        )
+        legacy_parameters = replace(parameters, g_GeV_inv=coupling_h)
+        legacy_background = background_quantities(0.0, state, legacy_parameters, initial)
+        self.assertEqual(legacy_background["scalar_source_matter_GeV3"], 0.0)
+        np.testing.assert_allclose(
+            legacy_background["scalar_source_photon_GeV3"],
+            -coupling_h * legacy_background["rho_gamma_bare_GeV4"], rtol=1e-12,
+        )
+        np.testing.assert_allclose(
+            legacy_background["scalar_source_neutrino_GeV3"],
+            -3.0 * coupling_h * legacy_background["pressure_neutrino_uncoupled_GeV4"],
+            rtol=1e-12,
+        )
+
+    def test_finite_h_thomson_collision_conserves_action_momentum(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.01
+        )
+        momenta = np.array([0.2, 0.4, 0.8])
+        weights = np.array([0.1, 0.2, 0.1])
+        distribution = np.exp(-momenta)
+        intensity = np.zeros((3, 4), dtype=complex)
+        intensity[:, 1] = [0.02, -0.01, 0.005]
+        field = 0.3
+        baryon_density = 0.2
+        actual = standard_thomson_finite_h_photon_baryon_mode_rhs(
+            intensity, np.zeros_like(intensity), 0.0, -distribution,
+            field, 0.0, 0.0, 0.0, 0.0, np.zeros(3), np.zeros(3),
+            momenta, weights, -distribution, 0.04, 1.0, baryon_density,
+            0.0, 0.001 + 0.002j, 0.0, 0.0, parameters,
+            N_background_prime_GeV2=0.0, background_distribution=distribution,
+        )
+        photon_momentum_rate = photon_action_stress_perturbation_moments(
+            momenta, weights, 1.0, field, 0.0, 0.0, 0.0,
+            actual["intensity_multipole_rhs"], distribution, parameters,
+        )["total_stress_moments"]["longitudinal_flux_GeV4"]
+        baryon_momentum_rate = coupled_pressureless_matter_stress_moments(
+            baryon_density, actual["baryon_density_contrast_rhs"],
+            actual["baryon_velocity_rhs"], field, 0.0, parameters,
+        )["longitudinal_flux_GeV4"]
+        self.assertGreater(abs(photon_momentum_rate), 1e-8)
+        np.testing.assert_allclose(photon_momentum_rate + baryon_momentum_rate, 0.0,
+                                   rtol=0.0, atol=1e-16)
+
+    def test_quasistatic_reactio_attraction_requires_correct_coupling_signs(self):
+        radius = 2.0
+        source_energy = 1.0
+        step = 1e-5
+        wavenumber = 0.7
+        for coupling_g, coupling_h, pressure_ratio, attractive in (
+            (0.0, 0.02, 0.0, True),
+            (0.0, 0.02, 1.0 / 3.0, True),
+            (0.03, 0.01, 0.0, True),
+            (0.03, 0.01, 1.0 / 3.0, False),
+        ):
+            with self.subTest(g=coupling_g, h=coupling_h, pressure_ratio=pressure_ratio):
+                parameters = FLRWParameters(
+                    m_phi_GeV=0.4, lambda_N=0.0,
+                    g_GeV_inv=coupling_g, h_GeV_inv=coupling_h,
+                )
+                source = isotropic_fluid_scalar_source(
+                    source_energy, pressure_ratio * source_energy, parameters
+                )
+
+                def profile(radial_distance):
+                    return -source * np.exp(-parameters.m_phi_GeV * radial_distance) / (
+                        4.0 * pi * radial_distance
+                    )
+
+                gradient = (profile(radius + step) - profile(radius - step)) / (2.0 * step)
+                expected_gradient = source * np.exp(-parameters.m_phi_GeV * radius) * (
+                    1.0 + parameters.m_phi_GeV * radius
+                ) / (4.0 * pi * radius**2)
+                np.testing.assert_allclose(gradient, expected_gradient, rtol=1e-9, atol=1e-14)
+                _, acceleration = coupled_pressureless_matter_scalar_rhs(
+                    0.0, 0.0, wavenumber, 0.0, 0.0, 0.0, 0.0, 0.0,
+                    -1j * gradient / wavenumber, parameters,
+                )
+                np.testing.assert_allclose(acceleration, -parameters.eta_GeV_inv * gradient,
+                                           rtol=1e-13, atol=1e-16)
+                if attractive:
+                    self.assertLess(acceleration.real, 0.0)
+                else:
+                    self.assertGreater(acceleration.real, 0.0)
+
     def test_finite_h_thomson_opacity_has_stationary_electron_limit(self):
         parameters = FLRWParameters(
             m_phi_GeV=0.0,
@@ -823,6 +1059,218 @@ class CoupledFLRWTests(unittest.TestCase):
                 0.0,
             )
 
+    def test_clock_dust_characteristics_match_existing_rhs_and_modes(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.02, Z_theta=1.3
+        )
+        field, density, theta_dot, scale, wavenumber = 0.2, 0.4, 0.7, 0.8, 1.1
+        state = np.array([0.01 + 0.002j, -0.003j, 0.004 - 0.001j])
+        theta_prime = scale * theta_dot
+        clock_velocity = -1j * state[0]
+        divergence = clock_interaction_current_divergence_perturbation(
+            wavenumber, parameters.h_GeV_inv, field, theta_prime, density,
+            density * state[2], clock_velocity,
+        )
+        _, theta_second = clock_field_perturbation_rhs(
+            state[0] * theta_prime / wavenumber, state[1] * theta_prime,
+            wavenumber, 0.0, scale, theta_prime, 0.0, parameters.Z_theta,
+            0.0, 0.0, 0.0, divergence,
+        )
+        _, dust_prime = coupled_pressureless_matter_scalar_rhs(
+            0.0, state[2], wavenumber, 0.0, 0.0, 0.0, field, 0.0, 0.0, parameters,
+            clock_velocity_projection=clock_velocity, clock_velocity_prime_GeV=-1j * wavenumber * state[1],
+        )
+        result = clock_dust_local_characteristics(field, density, theta_dot, parameters)
+        expected = [state[1], theta_second / (wavenumber * theta_prime), dust_prime / wavenumber]
+        np.testing.assert_allclose(result["generator_per_k"] @ state, expected, rtol=1e-13, atol=1e-15)
+        for eigenvalue in result["eigenvalues_per_k"]:
+            self.assertLess(abs(eigenvalue * (eigenvalue**2 + result["clock_speed_squared"])), 1e-12)
+        near_boundary = FLRWParameters(m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.0, h_GeV_inv=0.01)
+        feedback = clock_dust_local_characteristics(0.2, 250.5, 1.0, near_boundary)
+        self.assertLess(feedback["frozen_dust_speed_squared"], 0.0)
+        self.assertGreater(feedback["clock_speed_squared"], 0.0)
+        self.assertLess(feedback["growth_rate_per_k"], 1e-12)
+        self.assertTrue(feedback["clock_gradient_stable"])
+        self.assertLess(feedback["critical_density_ratio"], 1.0)
+        unstable = clock_dust_local_characteristics(0.2, 300.0, 1.0, near_boundary)
+        self.assertLess(unstable["clock_speed_squared"], 0.0)
+        self.assertFalse(unstable["clock_gradient_stable"])
+        self.assertGreater(unstable["critical_density_ratio"], 1.0)
+        self.assertAlmostEqual(
+            unstable["critical_clock_energy_density_GeV4"],
+            near_boundary.h_GeV_inv * 0.2 * 300.0
+            * (1.0 + near_boundary.eta_GeV_inv * 0.2)
+            / (1.0 + (near_boundary.g_GeV_inv + near_boundary.h_GeV_inv) * 0.2),
+            places=15,
+        )
+        self.assertAlmostEqual(unstable["growth_rate_per_k"], np.sqrt(-unstable["clock_speed_squared"]), places=12)
+
+    def test_clock_kinetic_characteristics_match_rhs_and_free_streaming(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.02,
+            neutrino_masses_GeV=(0.0, 0.0, 0.0), N_eff=3.046,
+        )
+        momenta = np.array([0.3])
+        weights = np.array([0.2])
+        template = {
+            "comoving_momenta_GeV": momenta,
+            "comoving_quadrature_weights_GeV": weights,
+            "background_distribution": np.ones(1), "distribution_radial_gradient": -4.0 / momenta,
+        }
+        neutrinos = [dict(template) for _ in range(3)]
+        neutrinos.append(dict(template, degeneracy=0.046))
+        field, density, theta_dot, maximum_ell = 0.2, 0.4, 0.7, 4
+        result = clock_kinetic_local_characteristics(
+            field, density, theta_dot, parameters, photon_phase_space=template,
+            neutrino_phase_space=neutrinos, maximum_ell=maximum_ell,
+        )
+        matrix = result["generator_per_k"]
+        state = np.random.default_rng(31).normal(size=matrix.shape[0]) * 0.001
+        state = state.astype(complex)
+        clock_velocity = -1j * state[0]
+        expected = np.zeros_like(state)
+        expected[0] = state[1]
+        bare_flux = density * state[2]
+        enthalpy = density
+        for name, mass, weight, photon in (
+            ("photon", 0.0, 2.0, True),
+            *((f"neutrino_{index}", 0.0, entry.get("degeneracy", 1.0), False)
+              for index, entry in enumerate(neutrinos)),
+        ):
+            start, stop, shape = result["state_layout"][name]
+            multipoles = 4.0 * state[start:stop][None, :]
+            if photon:
+                rhs = photon_scalar_intensity_multipole_rhs(
+                    multipoles, 1.0, momenta, -4.0 / momenta,
+                    field, 0.0, 0.0, 0.0, clock_velocity, np.zeros(1), parameters,
+                )
+                stress = photon_maxwell_stress_multipoles(momenta, weights, 1.0, field, multipoles, parameters)
+                tilt = photon_maxwell_clock_frame_stress_response_moments(
+                    momenta, weights, field, clock_velocity, np.ones(1), parameters,
+                )
+                background_multipoles = np.zeros_like(multipoles)
+                background_multipoles[:, 0] = 1.0
+                background = photon_maxwell_stress_multipoles(
+                    momenta, weights, 1.0, field, background_multipoles, parameters,
+                )
+                bare_flux += stress["longitudinal_flux_GeV4"] + tilt["longitudinal_flux_GeV4"]
+            else:
+                rhs = neutrino_scalar_mode_rhs(
+                    multipoles, 1.0, momenta, mass, 1.0, -4.0 / momenta,
+                    field, 0.0, 0.0, 0.0, clock_velocity, np.zeros(1), parameters,
+                )
+                stress = uncoupled_kinetic_stress_multipoles(momenta, weights, mass, 1.0, multipoles, weight)
+                background_multipoles = np.zeros_like(multipoles)
+                background_multipoles[:, 0] = 1.0
+                background = uncoupled_kinetic_stress_multipoles(
+                    momenta, weights, mass, 1.0, background_multipoles, weight,
+                )
+                bare_flux += stress["longitudinal_flux_GeV4"]
+            enthalpy += (background["delta_rho_GeV4"] + background["delta_pressure_GeV4"]).real
+            expected[start:stop] = rhs[0] / 4.0
+        divergence = clock_interaction_current_divergence_perturbation(
+            1.0, parameters.h_GeV_inv, field, theta_dot, enthalpy, bare_flux, clock_velocity,
+        )
+        _, expected[1] = clock_field_perturbation_rhs(
+            state[0] * theta_dot, state[1] * theta_dot, 1.0, 0.0, 1.0, theta_dot,
+            0.0, parameters.Z_theta, 0.0, 0.0, 0.0, divergence,
+        )
+        expected[1] /= theta_dot
+        _, expected[2] = coupled_pressureless_matter_scalar_rhs(
+            0.0, state[2], 1.0, 0.0, 0.0, 0.0, field, 0.0, 0.0, parameters,
+            clock_velocity_projection=clock_velocity, clock_velocity_prime_GeV=-1j * state[1],
+        )
+        np.testing.assert_allclose(matrix @ state, expected, rtol=1e-12, atol=1e-15)
+        free = clock_kinetic_local_characteristics(
+            field, density, theta_dot, replace(parameters, g_GeV_inv=0.0, h_GeV_inv=0.0),
+            photon_phase_space=template, neutrino_phase_space=neutrinos, maximum_ell=maximum_ell,
+        )
+        roots = np.polynomial.legendre.leggauss(maximum_ell + 1)[0]
+        expected_roots = np.sort(np.concatenate(([-1.0, 0.0, 1.0], np.tile(roots, 5))))
+        np.testing.assert_allclose(np.sort(free["eigenvalues_per_k"].imag), expected_roots, atol=1e-12)
+        np.testing.assert_allclose(free["eigenvalues_per_k"].real, 0.0, atol=1e-12)
+
+    def test_tiny_photon_clock_coupling_survives_roundoff(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.0, h_GeV_inv=1e-40
+        )
+        field, clock_velocity = 1e18, 0.004
+        xi = parameters.h_GeV_inv * field
+        momenta, weights, distribution = np.array([0.3, 0.8]), np.array([0.2, 0.1]), np.array([0.6, 0.1])
+        _, dipole = photon_hamiltonian_mode_coefficients(
+            momenta, field, 0.0, 0.0, 0.0, clock_velocity, parameters
+        )
+        np.testing.assert_allclose(dipole / (2.0 * xi * momenta * clock_velocity), 1.0, rtol=1e-12)
+        direct = photon_hamiltonian_perturbation(
+            momenta, field, 0.0, 0.0, 0.0, clock_velocity, parameters
+        )
+        np.testing.assert_allclose(direct, dipole, rtol=1e-12, atol=0.0)
+        density = np.sum(weights * momenta**3 * distribution) / np.pi**2
+        tilt = photon_maxwell_clock_frame_stress_response_moments(
+            momenta, weights, field, clock_velocity, distribution, parameters
+        )["longitudinal_flux_GeV4"]
+        self.assertAlmostEqual(tilt / ((4.0 / 3.0) * xi * density * clock_velocity), 1.0, places=12)
+        collision_velocity = finite_h_thomson_collision_velocity_projection(0.0, clock_velocity, field, parameters)
+        self.assertAlmostEqual(collision_velocity / (-2.0 * xi * clock_velocity), 1.0, places=12)
+
+    def test_massive_clock_characteristics_match_momentum_resolved_rhs(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.02,
+            neutrino_masses_GeV=(0.2, 0.3, 0.4), N_eff=3.0,
+        )
+        momenta, weights = np.array([0.3, 0.8]), np.array([0.2, 0.1])
+        distribution = np.exp(-momenta)
+        template = {
+            "comoving_momenta_GeV": momenta, "comoving_quadrature_weights_GeV": weights,
+            "background_distribution": distribution, "distribution_radial_gradient": -distribution,
+        }
+        field, density, theta_dot, scale = 0.2, 0.4, 0.7, 0.8
+        result = clock_kinetic_local_characteristics(
+            field, density, theta_dot, parameters, neutrino_phase_space=[template] * 3,
+            scale_factor=scale, maximum_ell=4,
+        )
+        matrix = result["generator_per_k"]
+        state = np.random.default_rng(17).normal(size=matrix.shape[0]) * 0.001
+        expected = np.zeros_like(state, dtype=complex)
+        expected[0] = state[1]
+        bare_flux, enthalpy = density * state[2], density
+        radial_factor = momenta * distribution
+        for species, mass in enumerate(parameters.neutrino_masses_GeV):
+            multipoles = np.empty((2, 5), dtype=complex)
+            for index in range(2):
+                start, stop, shape = result["state_layout"][f"neutrino_{species}_q{index}"]
+                multipoles[index] = radial_factor[index] * state[start:stop]
+            rhs = neutrino_scalar_mode_rhs(
+                multipoles, 1.0, momenta, mass, scale, -distribution,
+                field, 0.0, 0.0, 0.0, -1j * state[0], np.zeros(2), parameters,
+            )
+            background_multipoles = np.zeros_like(multipoles)
+            background_multipoles[:, 0] = distribution
+            background = uncoupled_kinetic_stress_multipoles(
+                momenta, weights, mass, scale, background_multipoles
+            )
+            bare_flux += uncoupled_kinetic_stress_multipoles(
+                momenta, weights, mass, scale, multipoles
+            )["longitudinal_flux_GeV4"]
+            enthalpy += (background["delta_rho_GeV4"] + background["delta_pressure_GeV4"]).real
+            for index in range(2):
+                start, stop, shape = result["state_layout"][f"neutrino_{species}_q{index}"]
+                expected[start:stop] = rhs[index] / radial_factor[index]
+        theta_prime = scale * theta_dot
+        divergence = clock_interaction_current_divergence_perturbation(
+            1.0, parameters.h_GeV_inv, field, theta_prime, enthalpy, bare_flux, -1j * state[0]
+        )
+        _, theta_second = clock_field_perturbation_rhs(
+            theta_prime * state[0], theta_prime * state[1], 1.0, 0.0, scale,
+            theta_prime, 0.0, parameters.Z_theta, 0.0, 0.0, 0.0, divergence,
+        )
+        expected[1] = theta_second / theta_prime
+        _, expected[2] = coupled_pressureless_matter_scalar_rhs(
+            0.0, state[2], 1.0, 0.0, 0.0, 0.0, field, 0.0, 0.0, parameters,
+            clock_velocity_projection=-1j * state[0], clock_velocity_prime_GeV=-1j * state[1],
+        )
+        np.testing.assert_allclose(matrix @ state, expected, rtol=1e-12, atol=1e-15)
+
     def test_clock_current_divergence_vanishes_for_comoving_fluid(self):
         rho_plus_pressure = 0.7
         fluid_velocity = 0.025 - 0.012j
@@ -1021,6 +1469,102 @@ class CoupledFLRWTests(unittest.TestCase):
 
         self.assertAlmostEqual(delta_N_second_prime, expected, places=15)
 
+    def test_material_geometry_reproduces_current_hamiltonians_at_first_order(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.02
+        )
+        metric = np.diag([-1.0, 1.0, 1.0, 1.0])
+        momentum = np.array([0.0, 0.0, 0.7])
+        step = 1e-4
+
+        def energy(field, clock_speed, mass):
+            clock = np.array([1.0, 0.0, 0.0, clock_speed]) / np.sqrt(1.0 - clock_speed**2)
+            geometry = neutromatherion_material_geometry(metric, clock, field, parameters)
+            return material_geometry_hamiltonian(momentum, mass, geometry)
+
+        zero = neutromatherion_material_geometry(metric, np.array([1.0, 0.0, 0.0, 0.0]), 0.0, parameters)
+        np.testing.assert_array_equal(zero["metric_covariant"], metric)
+        for mass in (0.0, 0.4, 0.938):
+            self.assertAlmostEqual(energy(0.0, 0.0, mass), np.hypot(0.7, mass), places=14)
+            field_derivative = (energy(step, 0.0, mass) - energy(-step, 0.0, mass)) / (2.0 * step)
+            expected = neutrino_scalar_source_per_particle(0.7, mass, parameters)
+            self.assertAlmostEqual(field_derivative, expected, delta=1e-9)
+            tilt_step = 1e-3
+            field_step = 1e-3
+            mixed_derivative = (
+                energy(field_step, tilt_step, mass) - energy(field_step, -tilt_step, mass)
+                - energy(-field_step, tilt_step, mass) + energy(-field_step, -tilt_step, mass)
+            ) / (4.0 * field_step * tilt_step)
+            expected_tilt = neutrino_hamiltonian_perturbation(
+                0.7, mass, 1.0, 0.1, 0.0, 0.0, 0.0, 1.0, parameters
+            ) / 0.1
+            self.assertAlmostEqual(mixed_derivative / expected_tilt, 1.0, delta=5e-6)
+        photon_derivative = photon_hamiltonian_perturbation(0.7, 0.0, 1.0, 0.0, 0.0, 0.0, parameters)
+        self.assertAlmostEqual((energy(step, 0.0, 0.0) - energy(-step, 0.0, 0.0)) / (2.0 * step),
+                               photon_derivative, delta=1e-9)
+
+    def test_material_geometry_maxwell_action_generates_existing_coupling(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.02
+        )
+        metric = np.diag([-1.0, 1.0, 1.0, 1.0])
+        clock = np.array([1.0, 0.2, 0.0, 0.0]) / np.sqrt(1.0 - 0.2**2)
+        field_strength = np.array([[0.0, 0.3, -0.2, 0.1], [-0.3, 0.0, 0.07, -0.04],
+                                   [0.2, -0.07, 0.0, 0.05], [-0.1, 0.04, -0.05, 0.0]])
+
+        def lagrangian(field_value):
+            geometry = neutromatherion_material_geometry(metric, clock, field_value, parameters)
+            inverse = geometry["metric_contravariant"]
+            return -0.25 * np.sqrt(-np.linalg.det(geometry["metric_covariant"])) * np.sum(
+                field_strength * (inverse @ field_strength @ inverse)
+            )
+
+        invariant = np.sum(field_strength * (metric @ field_strength @ metric))
+        maxwell_stress = field_strength @ metric @ field_strength.T - metric * invariant / 4.0
+        expected = parameters.h_GeV_inv * (clock @ maxwell_stress @ clock)
+        step = 1e-4
+        self.assertAlmostEqual((lagrangian(step) - lagrangian(-step)) / (2.0 * step), expected, delta=1e-10)
+
+    def test_material_medium_transport_matches_hamilton_equations(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.02
+        )
+        metric = np.diag([-1.0, 1.0, 1.0, 1.0])
+        clock = np.array([1.0, 0.0, 0.0, 0.0])
+        momentum = np.array([0.2, -0.1, 0.7])
+        mass = 0.4
+        field = 0.1
+        field_gradient = np.array([0.002, 0.004, -0.003, 0.001])
+        metric_field_derivative = 2.0 * parameters.g_GeV_inv * metric + (
+            2.0 * parameters.h_GeV_inv * np.outer(metric @ clock, metric @ clock)
+        )
+        derivative = field_gradient[:, None, None] * metric_field_derivative
+        geometry = neutromatherion_material_geometry(metric, clock, field, parameters)
+        flow = material_geometry_phase_space_flow(momentum, mass, geometry, derivative)
+        step = 1e-5
+        for axis in range(3):
+            shift = np.eye(3)[axis] * step
+            energy_plus = material_geometry_hamiltonian(momentum + shift, mass, geometry)
+            energy_minus = material_geometry_hamiltonian(momentum - shift, mass, geometry)
+            self.assertAlmostEqual(flow["coordinate_velocity"][axis], (energy_plus - energy_minus) / (2.0 * step), delta=1e-9)
+        energies = []
+        for offset in (step, -step):
+            shifted = neutromatherion_material_geometry(metric, clock, field + offset, parameters)
+            energies.append(material_geometry_hamiltonian(momentum, mass, shifted))
+        field_response = (energies[0] - energies[1]) / (2.0 * step)
+        np.testing.assert_allclose(flow["canonical_force_GeV2"], -field_response * field_gradient[1:],
+                                   rtol=1e-7, atol=1e-13)
+        self.assertAlmostEqual(flow["explicit_energy_derivative_GeV2"], field_response * field_gradient[0], delta=1e-12)
+        stationary_spatial_gradient = -np.exp(-flow["hamiltonian_GeV"]) * field_response * field_gradient[1:]
+        stationary_momentum_gradient = -np.exp(-flow["hamiltonian_GeV"]) * flow["coordinate_velocity"]
+        stationary_transport = flow["coordinate_velocity"] @ stationary_spatial_gradient + (
+            flow["canonical_force_GeV2"] @ stationary_momentum_gradient
+        )
+        self.assertAlmostEqual(stationary_transport, 0.0, delta=1e-12)
+        constant = material_geometry_phase_space_flow(momentum, mass, geometry)
+        np.testing.assert_array_equal(constant["canonical_force_GeV2"], np.zeros(3))
+        self.assertEqual(constant["explicit_energy_derivative_GeV2"], 0.0)
+
     def test_photon_hamiltonian_perturbation_recovers_uncoupled_metric_limit(self):
         parameters = FLRWParameters(
             m_phi_GeV=0.0,
@@ -1144,6 +1688,7 @@ class CoupledFLRWTests(unittest.TestCase):
         )
         momenta = np.array([0.4, 0.8])
         radial_gradients = np.array([-0.3, -0.12])
+        background_distribution = np.array([0.8, 0.4])
         next_multipoles = np.array([0.01j, -0.015 + 0.005j])
         collisions = np.array(
             [
@@ -1171,6 +1716,7 @@ class CoupledFLRWTests(unittest.TestCase):
             next_multipoles,
             parameters,
             collisions,
+            background_distribution=background_distribution,
         )
         monopole, dipole = photon_hamiltonian_mode_coefficients(
             momenta,
@@ -1190,6 +1736,15 @@ class CoupledFLRWTests(unittest.TestCase):
             dipole,
             next_multipoles,
             collisions,
+        )
+        expected[:, 0] += photon_clock_frame_contact_transport_source(
+            momenta,
+            background_distribution,
+            radial_gradients,
+            wavenumber,
+            field_value,
+            clock_velocity,
+            parameters,
         )
 
         np.testing.assert_allclose(actual, expected, rtol=0.0, atol=1e-15)
@@ -1215,6 +1770,7 @@ class CoupledFLRWTests(unittest.TestCase):
         )
         momenta = np.array([0.4, 0.8])
         radial_gradient = np.array([-0.3, -0.12])
+        background_distribution = np.array([0.8, 0.4])
         next_intensity = np.array([0.01j, -0.015 + 0.005j])
         next_polarization = np.array([0.002, -0.001j])
         field_value = 0.1
@@ -1240,6 +1796,7 @@ class CoupledFLRWTests(unittest.TestCase):
             parameters,
             intensity_collisions,
             polarization_collisions,
+            background_distribution=background_distribution,
         )
         expected_intensity = photon_scalar_intensity_multipole_rhs(
             intensity,
@@ -1254,6 +1811,7 @@ class CoupledFLRWTests(unittest.TestCase):
             next_intensity,
             parameters,
             intensity_collisions,
+            background_distribution=background_distribution,
         )
         expected_polarization = collisionless_multipole_streaming_rhs(
             polarization,
@@ -1618,6 +2176,92 @@ class CoupledFLRWTests(unittest.TestCase):
 
         np.testing.assert_allclose(actual, expected, rtol=0.0, atol=1e-15)
 
+    def test_massive_neutrino_canonical_moments_match_legendre_hilbert_tensor(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.01
+        )
+        momenta = np.array([0.2, 0.45, 0.8])
+        weights = np.array([0.05, 0.12, 0.07])
+        mass = 0.35
+        moments = np.array([[0.03, 0.02j, -0.01], [0.02j, -0.01, 0.006j],
+                            [0.01, 0.004 - 0.002j, 0.003]], dtype=complex)
+        field = 0.1
+        clock = np.array([1.0, 0.0, 0.0, 0.0])
+
+        def exact_stress(field_value):
+            tensor_moments = {key: 0.0j for key in (
+                "delta_rho_GeV4", "delta_pressure_GeV4", "longitudinal_flux_GeV4",
+                "longitudinal_anisotropic_stress_GeV4",
+            )}
+            for index, momentum in enumerate(momenta):
+                uncoupled_velocity = momentum / np.hypot(momentum, mass)
+
+                def canonical_momentum(velocity):
+                    lorentz_factor = 1.0 / np.sqrt(1.0 - velocity**2)
+                    return mass * lorentz_factor * velocity * (
+                        1.0 + parameters.g_GeV_inv * field_value
+                        + parameters.h_GeV_inv * field_value * lorentz_factor**2
+                    ) - momentum
+
+                velocity = brentq(
+                    canonical_momentum, max(0.0, uncoupled_velocity - 0.01),
+                    min(uncoupled_velocity + 0.01, 1.0 - 1e-8), xtol=1e-15, rtol=2e-15,
+                )
+                lorentz_factor = 1.0 / np.sqrt(1.0 - velocity**2)
+                particle = lorentz_factor * np.array([1.0, 0.0, 0.0, velocity])
+                tensor = coupled_massive_worldline_hilbert_stress_tensor(
+                    1.0, mass, field_value, clock, particle, parameters
+                )["total_stress_tensor_GeV4"]
+                measure = weights[index] * momentum**2 / (2.0 * np.pi**2)
+                pressure = np.trace(tensor[1:, 1:]) / 3.0
+                tensor_moments["delta_rho_GeV4"] += measure * moments[index, 0] * tensor[0, 0]
+                tensor_moments["delta_pressure_GeV4"] += measure * moments[index, 0] * pressure
+                tensor_moments["longitudinal_flux_GeV4"] += measure * moments[index, 1] * tensor[0, 3]
+                tensor_moments["longitudinal_anisotropic_stress_GeV4"] += (
+                    measure * moments[index, 2] * (tensor[3, 3] - pressure)
+                )
+            return tensor_moments
+
+        center = exact_stress(0.0)
+        step = 1e-4
+        upper, lower = exact_stress(step), exact_stress(-step)
+        canonical = neutrino_kinetic_stress_multipoles(
+            momenta, weights, mass, 1.0, field, moments, parameters
+        )
+        fixed_velocity = neutrino_worldline_hilbert_stress_multipoles(
+            momenta, weights, mass, 1.0, field, moments, parameters
+        )
+        for key in canonical:
+            expected = center[key] + field * (upper[key] - lower[key]) / (2.0 * step)
+            np.testing.assert_allclose(canonical[key], expected, rtol=1e-7, atol=1e-13)
+        self.assertGreater(abs(fixed_velocity["delta_rho_GeV4"] - canonical["delta_rho_GeV4"]), 1e-8)
+
+    def test_canonical_neutrino_shear_prime_matches_time_difference(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.03, h_GeV_inv=0.01
+        )
+        momenta = np.array([0.2, 0.45, 0.8])
+        weights = np.array([0.05, 0.12, 0.07])
+        moments = np.array([[0.03, 0.02j, -0.01], [0.02j, -0.01, 0.006j],
+                            [0.01, 0.004 - 0.002j, 0.003]], dtype=complex)
+        moments_prime = moments * (0.1 + 0.03j)
+        field, field_prime, hubble, scale = 0.1, 0.03, 0.2, 0.8
+        step = 1e-6
+        for mass in (0.0, 0.35):
+            actual = neutrino_worldline_hilbert_anisotropic_stress_prime(
+                momenta, weights, mass, scale, field, field_prime, hubble,
+                moments, moments_prime, parameters, canonical_momentum=True,
+            )
+            upper = neutrino_kinetic_stress_multipoles(
+                momenta, weights, mass, scale * np.exp(hubble * step),
+                field + field_prime * step, moments + moments_prime * step, parameters,
+            )["longitudinal_anisotropic_stress_GeV4"]
+            lower = neutrino_kinetic_stress_multipoles(
+                momenta, weights, mass, scale * np.exp(-hubble * step),
+                field - field_prime * step, moments - moments_prime * step, parameters,
+            )["longitudinal_anisotropic_stress_GeV4"]
+            np.testing.assert_allclose(actual, (upper - lower) / (2.0 * step), rtol=1e-8, atol=1e-13)
+
     def test_uncoupled_total_mode_stress_obeys_energy_conservation(self):
         parameters = FLRWParameters(
             m_phi_GeV=0.0,
@@ -1732,6 +2376,46 @@ class CoupledFLRWTests(unittest.TestCase):
             rtol=1e-13,
             atol=1e-14,
         )
+
+    def test_expanding_dust_stress_obeys_covariant_conservation(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.0, h_GeV_inv=0.0
+        )
+        density = 0.7
+        contrast = 0.04 - 0.01j
+        velocity = -0.03 + 0.02j
+        wavenumber = 1.1
+        hubble = 0.2
+        psi = 0.003 + 0.002j
+        phi_prime = -0.001 + 0.0002j
+        contrast_prime, velocity_prime = coupled_pressureless_matter_scalar_rhs(
+            contrast, velocity, wavenumber, hubble, psi, phi_prime,
+            0.0, 0.0, 0.0, parameters,
+        )
+        stress = coupled_pressureless_matter_stress_moments(
+            density, contrast, velocity, 0.0, 0.0, parameters
+        )
+        transport_prime = coupled_pressureless_matter_stress_moments(
+            density, contrast_prime, velocity_prime, 0.0, 0.0, parameters
+        )
+        stress_prime = {
+            key: transport_prime[key] - 3.0 * hubble * stress[key]
+            for key in stress
+        }
+        residuals = newtonian_gauge_conservation_residuals(
+            wavenumber, hubble, density, psi, phi_prime, stress, stress_prime
+        )
+        for residual in residuals.values():
+            np.testing.assert_allclose(residual, 0.0, atol=1e-16)
+        incomplete = newtonian_gauge_conservation_residuals(
+            wavenumber, hubble, density, psi, phi_prime, stress, transport_prime
+        )
+        self.assertGreater(abs(incomplete["energy_residual_GeV5"]), 0.01)
+        self.assertGreater(abs(incomplete["momentum_residual_GeV5"]), 0.01)
+        with self.assertRaises(ValueError):
+            newtonian_gauge_conservation_residuals(
+                wavenumber, -hubble, density, psi, phi_prime, stress, stress_prime
+            )
 
     def test_finite_coupling_dust_scalar_mode_stress_obeys_energy_conservation(self):
         parameters = FLRWParameters(
@@ -1957,6 +2641,152 @@ class CoupledFLRWTests(unittest.TestCase):
             + 1j * wavenumber * total_stress["longitudinal_flux_GeV4"],
             0.0j,
             rtol=0.0,
+            atol=1e-14,
+        )
+
+    def test_massless_einbein_neutrino_clock_mode_conserves_energy(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0,
+            lambda_N=0.0,
+            g_GeV_inv=0.0,
+            h_GeV_inv=0.02,
+            Z_theta=1.4,
+        )
+        wavenumber = 1.1
+        field = 5e-6
+        theta_prime = 0.12
+        scale_factor = 1.0
+        neutrino_temperature = 0.3
+        nodes, quadrature_nodes = np.polynomial.legendre.leggauss(512)
+        dimensionless_momenta = 20.0 * (nodes + 1.0)
+        momenta = neutrino_temperature * dimensionless_momenta
+        weights = 20.0 * neutrino_temperature * quadrature_nodes
+        background_distribution = 1.0 / (
+            np.exp(dimensionless_momenta) + 1.0
+        )
+        distribution_gradient = (
+            -background_distribution
+            * (1.0 - background_distribution)
+            / neutrino_temperature
+        )
+        multipoles = np.zeros((momenta.size, 4), dtype=complex)
+        next_multipole = np.zeros(momenta.size, dtype=complex)
+        delta_theta = 0.015 + 0.002j
+        delta_theta_prime = -0.01 + 0.004j
+        clock_velocity = -1j * wavenumber * delta_theta / theta_prime
+
+        neutrino_rhs = neutrino_scalar_mode_rhs(
+            multipoles,
+            wavenumber,
+            momenta,
+            0.0,
+            scale_factor,
+            distribution_gradient,
+            field,
+            0.0,
+            0.0j,
+            0.0j,
+            clock_velocity,
+            next_multipole,
+            parameters,
+            background_distribution=background_distribution,
+        )
+        neutrino_stress = neutrino_kinetic_stress_multipoles(
+            momenta,
+            weights,
+            0.0,
+            scale_factor,
+            field,
+            multipoles,
+            parameters,
+        )
+        neutrino_stress_rhs = neutrino_kinetic_stress_multipoles(
+            momenta,
+            weights,
+            0.0,
+            scale_factor,
+            field,
+            neutrino_rhs,
+            parameters,
+        )
+        background_multipoles = np.zeros_like(multipoles)
+        background_multipoles[:, 0] = background_distribution
+        background_stress = uncoupled_kinetic_stress_multipoles(
+            momenta,
+            weights,
+            0.0,
+            scale_factor,
+            background_multipoles,
+        )
+        null_clock_contact = neutrino_null_hilbert_clock_frame_response_moments(
+            momenta,
+            weights,
+            field,
+            clock_velocity,
+            background_distribution,
+            parameters,
+        )
+        self.assertEqual(null_clock_contact["longitudinal_flux_GeV4"], 0.0j)
+        current_divergence = modeled_matter_clock_current_divergence_perturbation(
+            wavenumber,
+            field,
+            theta_prime,
+            clock_velocity,
+            parameters,
+            {
+                "rho_plus_pressure_matter_uncoupled_GeV4": (
+                    background_stress["delta_rho_GeV4"]
+                    + background_stress["delta_pressure_GeV4"]
+                )
+            },
+            neutrino_stress,
+        )
+        _, theta_second_prime = clock_field_perturbation_rhs(
+            delta_theta,
+            delta_theta_prime,
+            wavenumber,
+            0.0,
+            scale_factor,
+            theta_prime,
+            0.0,
+            parameters.Z_theta,
+            0.0j,
+            0.0j,
+            0.0j,
+            current_divergence,
+        )
+        clock_stress = canonical_scalar_stress_moments(
+            theta_prime,
+            delta_theta,
+            delta_theta_prime,
+            scale_factor,
+            0.0j,
+            wavenumber,
+            kinetic_normalization=parameters.Z_theta,
+        )
+        clock_stress_rhs = canonical_scalar_stress_moments(
+            theta_prime,
+            delta_theta,
+            theta_second_prime,
+            scale_factor,
+            0.0j,
+            wavenumber,
+            kinetic_normalization=parameters.Z_theta,
+        )
+        total_stress = sum_scalar_stress_moments(
+            neutrino_stress,
+            null_clock_contact,
+            clock_stress,
+        )
+        total_stress_rhs = sum_scalar_stress_moments(
+            neutrino_stress_rhs,
+            clock_stress_rhs,
+        )
+        np.testing.assert_allclose(
+            total_stress_rhs["delta_rho_GeV4"]
+            + 1j * wavenumber * total_stress["longitudinal_flux_GeV4"],
+            0.0j,
+            rtol=1e-12,
             atol=1e-14,
         )
 
@@ -2235,6 +3065,593 @@ class CoupledFLRWTests(unittest.TestCase):
             expected_clock_rhs[1],
             rtol=1e-13,
             atol=1e-14,
+        )
+
+    def test_finite_h_dust_photon_scalar_mode_assembles_sources_and_metric(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.4,
+            lambda_N=0.2,
+            g_GeV_inv=0.08,
+            h_GeV_inv=0.025,
+            Z_theta=1.4,
+            Mpl_GeV=1.3,
+            neutrino_masses_GeV=(),
+        )
+        wavenumber = 0.9
+        scale_factor = 0.8
+        conformal_hubble = 0.11
+        bare_density = 0.6
+        field = 0.2
+        field_prime = 0.03
+        theta_prime = 0.12
+        photon_momenta = np.array([0.12, 0.37, 0.81])
+        photon_weights = np.array([0.03, 0.11, 0.07])
+        background_distribution = np.array([0.8, 0.4, 0.1])
+        isotropic_multipoles = np.zeros((3, 4), dtype=complex)
+        isotropic_multipoles[:, 0] = background_distribution
+        bare_photon_background = photon_maxwell_stress_multipoles(
+            photon_momenta,
+            photon_weights,
+            scale_factor,
+            field,
+            isotropic_multipoles,
+            parameters,
+        )
+        photon_enthalpy = (
+            bare_photon_background["delta_rho_GeV4"]
+            + bare_photon_background["delta_pressure_GeV4"]
+        )
+        background_source = (
+            parameters.eta_GeV_inv * bare_density
+            - parameters.h_GeV_inv
+            * bare_photon_background["delta_rho_GeV4"]
+        )
+        background = {
+            "rho_m_bare_GeV4": bare_density,
+            "N_GeV": field,
+            "N_prime_GeV2": field_prime,
+            "N_second_prime_GeV3": (
+                -2.0 * conformal_hubble * field_prime
+                - scale_factor**2
+                * (potential_derivative(field, parameters) + background_source)
+            ),
+            "Theta_prime_GeV2": theta_prime,
+            "Theta_second_prime_GeV3": -2.0 * conformal_hubble * theta_prime,
+            "rho_plus_pressure_matter_uncoupled_GeV4": (
+                bare_density + photon_enthalpy
+            ),
+        }
+        perturbations = {
+            "delta_m": 0.04 - 0.01j,
+            "velocity_m": -0.03 + 0.02j,
+            "delta_N_GeV": 0.012 - 0.003j,
+            "delta_N_prime_GeV2": -0.02 + 0.005j,
+            "delta_Theta_GeV": 0.015 + 0.002j,
+            "delta_Theta_prime_GeV2": -0.01 + 0.004j,
+        }
+        intensity_multipoles = np.array(
+            [
+                [0.02 + 0.01j, 0.01 - 0.002j, 0.006 + 0.003j, -0.001j],
+                [-0.01j, 0.008 + 0.002j, -0.004j, 0.002],
+                [0.004 - 0.002j, -0.005j, 0.002 + 0.001j, -0.001],
+            ]
+        )
+        photon_phase_space = {
+            "comoving_momenta_GeV": photon_momenta,
+            "comoving_quadrature_weights_GeV": photon_weights,
+            "background_distribution": background_distribution,
+            "distribution_radial_gradient": np.array([-0.2, -0.1, -0.03]),
+            "intensity_multipoles": intensity_multipoles,
+            "polarization_multipoles": np.zeros_like(intensity_multipoles),
+            "next_intensity_multipole": np.array(
+                [0.002j, -0.001, 0.003 + 0.001j]
+            ),
+            "next_polarization_multipole": np.zeros(3, dtype=complex),
+        }
+
+        actual = assemble_coupled_dust_photon_scalar_mode(
+            wavenumber,
+            conformal_hubble,
+            scale_factor,
+            parameters,
+            background,
+            perturbations,
+            photon_phase_space,
+        )
+        metric = actual["metric"]
+        expected_metric = newtonian_gauge_metric_constraints(
+            wavenumber,
+            conformal_hubble,
+            scale_factor,
+            parameters.Mpl_GeV,
+            actual["stress_moments"]["delta_rho_GeV4"],
+            actual["stress_moments"]["longitudinal_flux_GeV4"],
+            actual["stress_moments"]["longitudinal_anisotropic_stress_GeV4"],
+        )
+        for key in ("phi", "psi", "phi_prime_GeV"):
+            np.testing.assert_allclose(
+                metric[key], expected_metric[key], rtol=1e-12, atol=1e-14
+            )
+        self.assertGreater(abs(metric["phi"] - metric["psi"]), 1e-12)
+        np.testing.assert_allclose(
+            actual["metric_constraint_residual"]["phi"], 0.0j, atol=1e-12
+        )
+        np.testing.assert_allclose(
+            actual["metric_constraint_residual"]["psi"], 0.0j, atol=1e-12
+        )
+
+        expected_dust_source = coupled_pressureless_matter_scalar_source_perturbation(
+            bare_density,
+            perturbations["delta_m"],
+            parameters,
+        )
+        expected_photon_source = photon_scalar_source_perturbation(
+            photon_momenta,
+            photon_weights,
+            scale_factor,
+            field,
+            perturbations["delta_N_GeV"],
+            metric["phi"],
+            intensity_multipoles,
+            background_distribution,
+            parameters,
+        )
+        np.testing.assert_allclose(
+            actual["component_scalar_sources_GeV3"]["dust"],
+            expected_dust_source,
+            rtol=1e-13,
+            atol=1e-14,
+        )
+        np.testing.assert_allclose(
+            actual["component_scalar_sources_GeV3"]["photon"],
+            expected_photon_source,
+            rtol=1e-12,
+            atol=1e-14,
+        )
+        self.assertNotEqual(expected_dust_source, 0.0j)
+        self.assertNotEqual(expected_photon_source, 0.0j)
+
+        photon_rhs = actual["rhs"]["photon"]["intensity_multipoles_prime"]
+        uncoupled_photon_stress = uncoupled_kinetic_stress_multipoles(
+            photon_momenta,
+            photon_weights,
+            0.0,
+            scale_factor,
+            intensity_multipoles,
+            2.0,
+        )
+        uncoupled_photon_stress_rhs = uncoupled_kinetic_stress_multipoles(
+            photon_momenta,
+            photon_weights,
+            0.0,
+            scale_factor,
+            photon_rhs,
+            2.0,
+        )
+        photon_speed = photon_group_velocity_local(field, parameters)
+        photon_shear_prime = photon_speed * (
+            uncoupled_photon_stress_rhs[
+                "longitudinal_anisotropic_stress_GeV4"
+            ]
+            + (
+                photon_speed_log_derivative(field, parameters) * field_prime
+                - 4.0 * conformal_hubble
+            )
+            * uncoupled_photon_stress[
+                "longitudinal_anisotropic_stress_GeV4"
+            ]
+        )
+        expected_psi_prime = metric["phi_prime_GeV"] + (
+            3.0
+            * scale_factor**2
+            / (2.0 * parameters.Mpl_GeV**2 * wavenumber**2)
+            * (
+                2.0
+                * conformal_hubble
+                * actual["stress_moments"][
+                    "longitudinal_anisotropic_stress_GeV4"
+                ]
+                + photon_shear_prime
+            )
+        )
+        np.testing.assert_allclose(
+            metric["psi_prime_GeV"],
+            expected_psi_prime,
+            rtol=1e-12,
+            atol=1e-14,
+        )
+
+    def test_finite_h_photon_clock_mode_stress_obeys_energy_conservation(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0,
+            lambda_N=0.0,
+            g_GeV_inv=0.0,
+            h_GeV_inv=0.02,
+            Z_theta=1.4,
+            Mpl_GeV=1e20,
+            neutrino_masses_GeV=(),
+        )
+        wavenumber = 0.9
+        scale_factor = 1.0
+        conformal_hubble = 0.0
+        field = 0.3
+        theta_prime = 0.12
+        quadrature_nodes, quadrature_weights = np.polynomial.legendre.leggauss(128)
+        photon_temperature = 0.3
+        dimensionless_momenta = 20.0 * (quadrature_nodes + 1.0)
+        photon_momenta = photon_temperature * dimensionless_momenta
+        photon_weights = 20.0 * photon_temperature * quadrature_weights
+        background_distribution = 1.0 / np.expm1(dimensionless_momenta)
+        distribution_radial_gradient = (
+            -background_distribution
+            * (1.0 + background_distribution)
+            / photon_temperature
+        )
+        isotropic_multipoles = np.zeros(
+            (photon_momenta.size, 4), dtype=complex
+        )
+        isotropic_multipoles[:, 0] = background_distribution
+        bare_photon_background = photon_maxwell_stress_multipoles(
+            photon_momenta,
+            photon_weights,
+            scale_factor,
+            field,
+            isotropic_multipoles,
+            parameters,
+        )
+        bare_photon_density = float(
+            np.real(bare_photon_background["delta_rho_GeV4"])
+        )
+        bare_photon_pressure = float(
+            np.real(bare_photon_background["delta_pressure_GeV4"])
+        )
+        background = {
+            "rho_m_bare_GeV4": 0.0,
+            "N_GeV": field,
+            "N_prime_GeV2": 0.0,
+            "N_second_prime_GeV3": (
+                parameters.h_GeV_inv * bare_photon_density
+            ),
+            "Theta_prime_GeV2": theta_prime,
+            "Theta_second_prime_GeV3": 0.0,
+            "rho_plus_pressure_matter_uncoupled_GeV4": (
+                bare_photon_density + bare_photon_pressure
+            ),
+        }
+        perturbations = {
+            "delta_m": 0.0j,
+            "velocity_m": 0.0j,
+            "delta_N_GeV": 0.0j,
+            "delta_N_prime_GeV2": 0.0j,
+            "delta_Theta_GeV": 0.015 + 0.002j,
+            "delta_Theta_prime_GeV2": 0.0j,
+        }
+        photon_phase_space = {
+            "comoving_momenta_GeV": photon_momenta,
+            "comoving_quadrature_weights_GeV": photon_weights,
+            "background_distribution": background_distribution,
+            "distribution_radial_gradient": distribution_radial_gradient,
+            "intensity_multipoles": np.zeros_like(isotropic_multipoles),
+            "polarization_multipoles": np.zeros_like(isotropic_multipoles),
+            "next_intensity_multipole": np.zeros_like(
+                background_distribution, dtype=complex
+            ),
+            "next_polarization_multipole": np.zeros_like(
+                photon_momenta, dtype=complex
+            ),
+        }
+        actual = assemble_coupled_dust_photon_scalar_mode(
+            wavenumber,
+            conformal_hubble,
+            scale_factor,
+            parameters,
+            background,
+            perturbations,
+            photon_phase_space,
+        )
+        photon_density_rate = photon_action_stress_perturbation_moments(
+            photon_momenta,
+            photon_weights,
+            scale_factor,
+            field,
+            0.0j,
+            0.0j,
+            0.0j,
+            actual["rhs"]["photon"]["intensity_multipoles_prime"],
+            background_distribution,
+            parameters,
+        )["total_stress_moments"]["delta_rho_GeV4"]
+        clock_energy_rate = (
+            parameters.Z_theta
+            * theta_prime
+            * actual["rhs"]["Theta"]["delta_Theta_second_prime_GeV3"]
+        )
+        clock_velocity = (
+            -1j
+            * wavenumber
+            * perturbations["delta_Theta_GeV"]
+            / theta_prime
+        )
+        contact_flux = photon_interaction_hilbert_clock_frame_contact_moments(
+            photon_momenta,
+            photon_weights,
+            field,
+            clock_velocity,
+            background_distribution,
+            parameters,
+        )["longitudinal_flux_GeV4"]
+        contact_source = photon_clock_frame_contact_transport_source(
+            photon_momenta,
+            background_distribution,
+            distribution_radial_gradient,
+            wavenumber,
+            field,
+            clock_velocity,
+            parameters,
+        )
+        contact_number_rate = (
+            2.0
+            / (2.0 * np.pi**2)
+            * np.sum(photon_weights * photon_momenta**2 * contact_source)
+        )
+        np.testing.assert_allclose(
+            contact_number_rate,
+            0.0j,
+            rtol=0.0,
+            atol=1e-13,
+        )
+        contact_energy_rate = (
+            photon_group_velocity_local(field, parameters)
+            * 2.0
+            / (2.0 * np.pi**2)
+            * np.sum(
+                photon_weights
+                * photon_momenta**3
+                * contact_source
+            )
+        )
+        np.testing.assert_allclose(
+            contact_energy_rate,
+            0.0j,
+            rtol=0.0,
+            atol=1e-14,
+        )
+        np.testing.assert_allclose(
+            actual["component_stress_moments"]["photon"]["longitudinal_flux_GeV4"],
+            0.0j, rtol=0.0, atol=1e-14,
+        )
+        energy_residual = (
+            photon_density_rate
+            + clock_energy_rate
+            + 1j
+            * wavenumber
+            * actual["stress_moments"]["longitudinal_flux_GeV4"]
+        )
+        np.testing.assert_allclose(
+            energy_residual,
+            0.0j,
+            rtol=1e-8,
+            atol=1e-10,
+            err_msg=(
+                f"photon_density_rate={photon_density_rate}, "
+                f"clock_energy_rate={clock_energy_rate}, "
+                f"photon_flux={actual['component_stress_moments']['photon']['longitudinal_flux_GeV4']}, "
+                f"clock_flux={actual['component_stress_moments']['Theta']['longitudinal_flux_GeV4']}, "
+                f"Hilbert_contact={contact_flux}"
+            ),
+        )
+
+    def test_finite_h_dust_photon_scalar_mode_conserves_without_clock_slip(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0,
+            lambda_N=0.0,
+            g_GeV_inv=0.02,
+            h_GeV_inv=0.02,
+            Z_theta=1.4,
+            Mpl_GeV=1e20,
+            neutrino_masses_GeV=(),
+        )
+        wavenumber = 0.9
+        scale_factor = 1.0
+        conformal_hubble = 0.0
+        bare_density = 0.6
+        field = 0.3
+        field_prime = 0.04
+        theta_prime = 0.12
+        quadrature_nodes, quadrature_weights = np.polynomial.legendre.leggauss(128)
+        photon_temperature = 0.3
+        dimensionless_momenta = 15.0 * (quadrature_nodes + 1.0)
+        photon_momenta = photon_temperature * dimensionless_momenta
+        photon_weights = 15.0 * photon_temperature * quadrature_weights
+        background_distribution = 1.0 / np.expm1(dimensionless_momenta)
+        distribution_radial_gradient = (
+            -background_distribution
+            * (1.0 + background_distribution)
+            / photon_temperature
+        )
+        isotropic_multipoles = np.zeros(
+            (photon_momenta.size, 4), dtype=complex
+        )
+        isotropic_multipoles[:, 0] = background_distribution
+        bare_photon_background = photon_maxwell_stress_multipoles(
+            photon_momenta,
+            photon_weights,
+            scale_factor,
+            field,
+            isotropic_multipoles,
+            parameters,
+        )
+        bare_photon_density = float(
+            np.real(bare_photon_background["delta_rho_GeV4"])
+        )
+        bare_photon_pressure = float(
+            np.real(bare_photon_background["delta_pressure_GeV4"])
+        )
+        background_source = (
+            parameters.eta_GeV_inv * bare_density
+            - parameters.h_GeV_inv * bare_photon_density
+        )
+        background = {
+            "rho_m_bare_GeV4": bare_density,
+            "N_GeV": field,
+            "N_prime_GeV2": field_prime,
+            "N_second_prime_GeV3": -background_source,
+            "Theta_prime_GeV2": theta_prime,
+            "Theta_second_prime_GeV3": 0.0,
+            "rho_plus_pressure_matter_uncoupled_GeV4": (
+                bare_density + bare_photon_density + bare_photon_pressure
+            ),
+        }
+        perturbations = {
+            "delta_m": 0.04 - 0.01j,
+            "velocity_m": 0.0j,
+            "delta_N_GeV": 0.012 - 0.003j,
+            "delta_N_prime_GeV2": -0.02 + 0.005j,
+            "delta_Theta_GeV": 0.0j,
+            "delta_Theta_prime_GeV2": 0.0j,
+        }
+        intensity_shape = np.array(
+            [0.02 + 0.01j, 0.0j, 0.006 + 0.003j, -0.001j]
+        )
+        intensity_multipoles = background_distribution[:, None] * intensity_shape
+        photon_phase_space = {
+            "comoving_momenta_GeV": photon_momenta,
+            "comoving_quadrature_weights_GeV": photon_weights,
+            "background_distribution": background_distribution,
+            "distribution_radial_gradient": distribution_radial_gradient,
+            "intensity_multipoles": intensity_multipoles,
+            "polarization_multipoles": np.zeros_like(intensity_multipoles),
+            "next_intensity_multipole": np.zeros_like(
+                background_distribution, dtype=complex
+            ),
+            "next_polarization_multipole": np.zeros_like(
+                photon_momenta, dtype=complex
+            ),
+        }
+        actual = assemble_coupled_dust_photon_scalar_mode(
+            wavenumber,
+            conformal_hubble,
+            scale_factor,
+            parameters,
+            background,
+            perturbations,
+            photon_phase_space,
+        )
+
+        photon_rhs = actual["rhs"]["photon"]["intensity_multipoles_prime"]
+        polarization_rhs = actual["rhs"]["photon"][
+            "polarization_multipoles_prime"
+        ]
+        dust_density_rhs = actual["rhs"]["dust"]["delta_m_prime_GeV"]
+        dust_velocity_rhs = actual["rhs"]["dust"]["velocity_m_prime_GeV"]
+        field_second_prime = actual["rhs"]["N"][
+            "delta_N_second_prime_GeV3"
+        ]
+        theta_second_prime = actual["rhs"]["Theta"][
+            "delta_Theta_second_prime_GeV3"
+        ]
+        time_step = 1e-6
+
+        def total_density_perturbation_at_offset(offset):
+            field_at = (
+                field
+                + offset * field_prime
+                + 0.5 * offset**2 * background["N_second_prime_GeV3"]
+            )
+            field_prime_at = (
+                field_prime + offset * background["N_second_prime_GeV3"]
+            )
+            delta_field_at = (
+                perturbations["delta_N_GeV"]
+                + offset * perturbations["delta_N_prime_GeV2"]
+                + 0.5 * offset**2 * field_second_prime
+            )
+            delta_field_prime_at = (
+                perturbations["delta_N_prime_GeV2"]
+                + offset * field_second_prime
+            )
+            delta_theta_at = (
+                perturbations["delta_Theta_GeV"]
+                + offset * perturbations["delta_Theta_prime_GeV2"]
+                + 0.5 * offset**2 * theta_second_prime
+            )
+            delta_theta_prime_at = (
+                perturbations["delta_Theta_prime_GeV2"]
+                + offset * theta_second_prime
+            )
+            clock_velocity_at = (
+                -1j * wavenumber * delta_theta_at / theta_prime
+            )
+            dust_stress = coupled_pressureless_matter_stress_moments(
+                bare_density,
+                perturbations["delta_m"] + offset * dust_density_rhs,
+                perturbations["velocity_m"] + offset * dust_velocity_rhs,
+                field_at,
+                delta_field_at,
+                parameters,
+                clock_velocity_projection=clock_velocity_at,
+            )
+            photon_stress = photon_action_stress_perturbation_moments(
+                photon_momenta,
+                photon_weights,
+                scale_factor,
+                field_at,
+                delta_field_at,
+                0.0j,
+                clock_velocity_at,
+                intensity_multipoles + offset * photon_rhs,
+                background_distribution,
+                parameters,
+            )
+            field_stress = canonical_scalar_stress_moments(
+                field_prime_at,
+                delta_field_at,
+                delta_field_prime_at,
+                scale_factor,
+                0.0j,
+                wavenumber,
+            )
+            clock_stress = canonical_scalar_stress_moments(
+                theta_prime,
+                delta_theta_at,
+                delta_theta_prime_at,
+                scale_factor,
+                0.0j,
+                wavenumber,
+                kinetic_normalization=parameters.Z_theta,
+            )
+            return {
+                "dust": dust_stress["delta_rho_GeV4"],
+                "photon": photon_stress["total_stress_moments"][
+                    "delta_rho_GeV4"
+                ],
+                "N": field_stress["delta_rho_GeV4"],
+                "Theta": clock_stress["delta_rho_GeV4"],
+            }
+        positive_density = total_density_perturbation_at_offset(time_step)
+        negative_density = total_density_perturbation_at_offset(-time_step)
+        density_rates = {
+            component: (positive_density[component] - negative_density[component])
+            / (2.0 * time_step)
+            for component in ("dust", "photon", "N", "Theta")
+        }
+        energy_residuals = {
+            component: density_rates[component]
+            + 1j
+            * wavenumber
+            * actual["component_stress_moments"][component][
+                "longitudinal_flux_GeV4"
+            ]
+            for component in density_rates
+        }
+        energy_residual = sum(energy_residuals.values())
+        self.assertEqual(polarization_rhs.shape, intensity_multipoles.shape)
+        np.testing.assert_allclose(
+            energy_residual,
+            0.0j,
+            rtol=1e-5,
+            atol=1e-8,
+            err_msg=f"Component energy residuals: {energy_residuals}",
         )
 
     def test_h_zero_dust_scalar_mode_assembles_constraints_and_rhs(self):
@@ -2924,6 +4341,7 @@ class CoupledFLRWTests(unittest.TestCase):
         momenta = np.array([0.25, 0.55, 0.9])
         weights = np.array([0.06, 0.09, 0.04])
         radial_gradient = np.array([-0.2, -0.1, -0.04])
+        background_distribution = np.array([0.8, 0.4, 0.1])
         distribution_derivative = np.array([-0.5, -0.3, -0.12])
         opacity = np.array([1.3, 0.8, 0.4])
         next_intensity = np.array([0.001, 0.0008, 0.0004])
@@ -2997,6 +4415,7 @@ class CoupledFLRWTests(unittest.TestCase):
                 phi_prime,
                 parameters,
                 sound_speed_squared=sound_speed_squared,
+                background_distribution=background_distribution,
                 **coupled_dust_kwargs,
             )
             expected = standard_thomson_photon_baryon_mode_rhs(
@@ -3032,17 +4451,23 @@ class CoupledFLRWTests(unittest.TestCase):
                     )
                 ),
             )
-            if use_coupled_dust:
-                rest_mass_factor = (
-                    1.0 + parameters.eta_GeV_inv * N_background
+            expected["intensity_multipole_rhs"][:, 0] += (
+                photon_clock_frame_contact_transport_source(
+                    momenta,
+                    background_distribution,
+                    radial_gradient,
+                    wavenumber,
+                    N_background,
+                    clock_velocity,
+                    parameters,
                 )
+            )
+            if use_coupled_dust:
                 inertial_mass_factor = 1.0 + (
                     parameters.g_GeV_inv + parameters.h_GeV_inv
                 ) * N_background
                 collision_acceleration = (
-                    rest_mass_factor
-                    / inertial_mass_factor
-                    * expected["baryon_velocity_collision_source_GeV"]
+                    expected["baryon_velocity_collision_source_GeV"] / inertial_mass_factor
                 )
                 expected["baryon_density_contrast_rhs"], expected[
                     "baryon_velocity_rhs"
@@ -3069,15 +4494,11 @@ class CoupledFLRWTests(unittest.TestCase):
                 np.testing.assert_allclose(
                     actual[key], expected_value, rtol=0.0, atol=1e-15
                 )
-            inertial_to_rest_ratio = (
-                inertial_mass_factor / rest_mass_factor
-                if use_coupled_dust
-                else 1.0
-            )
+            collision_inertial_factor = inertial_mass_factor if use_coupled_dust else 1.0
             self.assertAlmostEqual(
                 actual["photon_momentum_transfer_GeV5"]
                 + baryon_density
-                * inertial_to_rest_ratio
+                * collision_inertial_factor
                 * actual["baryon_velocity_collision_source_GeV"],
                 0.0,
                 places=15,
@@ -4118,16 +5539,14 @@ class CoupledFLRWTests(unittest.TestCase):
             parameters,
             degeneracy,
         )
+        expected_distribution = photon_kinetic_stress_multipoles(
+            momenta, weights, scale_factor, field_value, moments, parameters, degeneracy
+        )
+        expected_distribution["longitudinal_flux_GeV4"] = uncoupled_kinetic_stress_multipoles(
+            momenta, weights, 0.0, scale_factor, moments, degeneracy
+        )["longitudinal_flux_GeV4"]
         expected_total = sum_scalar_stress_moments(
-            photon_kinetic_stress_multipoles(
-                momenta,
-                weights,
-                scale_factor,
-                field_value,
-                moments,
-                parameters,
-                degeneracy,
-            ),
+            expected_distribution,
             photon_background_dispersion_stress_moments(
                 physical_momenta,
                 physical_weights,
@@ -4138,24 +5557,6 @@ class CoupledFLRWTests(unittest.TestCase):
                 degeneracy,
             ),
             metric_responses["modified_action"],
-            photon_clock_frame_stress_response_moments(
-                physical_momenta,
-                physical_weights,
-                field_value,
-                clock_velocity,
-                distribution,
-                parameters,
-                degeneracy,
-            ),
-            photon_interaction_hilbert_clock_frame_contact_moments(
-                physical_momenta,
-                physical_weights,
-                field_value,
-                clock_velocity,
-                distribution,
-                parameters,
-                degeneracy,
-            ),
         )
         expected_maxwell_clock_frame = photon_maxwell_clock_frame_stress_response_moments(
             physical_momenta,
@@ -4404,7 +5805,7 @@ class CoupledFLRWTests(unittest.TestCase):
                 / (1.0 - xi**2)
             )
             interaction_flux_energy = (
-                -xi * physical_momentum / (1.0 + xi)
+                xi * physical_momentum / (1.0 + xi)
             )
             angular_average = 0.5 * np.sum(angular_weights * distribution)
             angular_flux = 0.5 * np.sum(
@@ -4459,6 +5860,7 @@ class CoupledFLRWTests(unittest.TestCase):
             parameters,
             degeneracy,
         )
+        total_stress["longitudinal_flux_GeV4"] = uncoupled_stress["longitudinal_flux_GeV4"]
         for moment_name in total_stress:
             np.testing.assert_allclose(
                 total_stress[moment_name],
@@ -4469,7 +5871,7 @@ class CoupledFLRWTests(unittest.TestCase):
         np.testing.assert_allclose(
             maxwell_stress["longitudinal_flux_GeV4"]
             + actual["longitudinal_flux_GeV4"],
-            photon_speed**2 * uncoupled_stress["longitudinal_flux_GeV4"],
+            uncoupled_stress["longitudinal_flux_GeV4"],
             rtol=0.0,
             atol=1e-14,
         )
@@ -4772,6 +6174,51 @@ class CoupledFLRWTests(unittest.TestCase):
         )
         self.assertEqual(uncoupled_source, 0.0j)
 
+    def test_photon_hilbert_tensor_varies_at_fixed_clock_gradient(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.0, h_GeV_inv=0.2
+        )
+        field = np.array([
+            [0.0, 0.3, -0.2, 0.1],
+            [-0.3, 0.0, 0.07, -0.04],
+            [0.2, -0.07, 0.0, 0.05],
+            [-0.1, 0.04, -0.05, 0.0],
+        ])
+        inverse_metric = np.diag([-1.0, 1.0, 1.0, 1.0])
+        clock_gradient = np.array([1.0, -0.1, 0.05, -0.03])
+        field_value = 0.4
+
+        def action_density(metric_inverse):
+            metric = np.linalg.inv(metric_inverse)
+            clock_norm = np.sqrt(-clock_gradient @ metric_inverse @ clock_gradient)
+            clock_velocity = -metric_inverse @ clock_gradient / clock_norm
+            electric_field = field @ clock_velocity
+            field_squared = np.sum(field * (metric_inverse @ field @ metric_inverse))
+            density = parameters.h_GeV_inv * field_value * (
+                electric_field @ metric_inverse @ electric_field + field_squared / 4.0
+            )
+            return np.sqrt(-np.linalg.det(metric)) * density
+
+        clock_velocity = -inverse_metric @ clock_gradient / np.sqrt(
+            -clock_gradient @ inverse_metric @ clock_gradient
+        )
+        actual = photon_interaction_hilbert_stress_tensor(
+            field, np.linalg.inv(inverse_metric), clock_velocity, field_value, parameters
+        )
+        step = 1e-6
+        for row in range(4):
+            for column in range(row, 4):
+                variation = np.zeros((4, 4))
+                variation[row, column] = 1.0
+                variation[column, row] = 1.0
+                derivative = (
+                    action_density(inverse_metric + step * variation)
+                    - action_density(inverse_metric - step * variation)
+                ) / (2.0 * step)
+                expected = -(2.0 if row == column else 1.0) * derivative
+                self.assertAlmostEqual(actual[row, column], expected, delta=1e-10,
+                                       msg=(row, column))
+
     def test_photon_interaction_hilbert_tensor_matches_action_variation(self):
         metric = np.diag([-1.0, 1.0, 1.0, 1.0])
         field_strength = np.array(
@@ -4803,11 +6250,12 @@ class CoupledFLRWTests(unittest.TestCase):
             parameters,
         )
         inverse_metric = np.linalg.inv(metric)
+        clock_covector = metric @ clock_velocity
 
         def interaction_action_density(varied_inverse_metric):
             varied_metric = np.linalg.inv(varied_inverse_metric)
-            normalized_velocity = clock_velocity / np.sqrt(
-                -(clock_velocity @ varied_metric @ clock_velocity)
+            normalized_velocity = varied_inverse_metric @ clock_covector / np.sqrt(
+                -(clock_covector @ varied_inverse_metric @ clock_covector)
             )
             field_squared = np.sum(
                 field_strength
@@ -4913,11 +6361,11 @@ class CoupledFLRWTests(unittest.TestCase):
         )
         self.assertAlmostEqual(
             -interaction_stress[0, 1],
-            -interaction_strength * momentum / (1.0 + interaction_strength),
+            interaction_strength * momentum / (1.0 + interaction_strength),
             places=14,
         )
         self.assertAlmostEqual(
-            -total_stress[0, 1], photon_speed**2 * momentum, places=14
+            -total_stress[0, 1], momentum, places=14
         )
 
     def test_photon_interaction_hilbert_angular_average_matches_multipoles(self):
@@ -5197,10 +6645,10 @@ class CoupledFLRWTests(unittest.TestCase):
         )
         bare_density = np.sum(phase_space_weights * momenta)
         expected_contact = (
-            (4.0 / 3.0)
+            -(4.0 / 3.0)
             * interaction_strength
             * photon_speed
-            / (1.0 + interaction_strength)
+            / (1.0 - interaction_strength)
             * bare_density
             * frame_velocity
         )
@@ -5216,6 +6664,73 @@ class CoupledFLRWTests(unittest.TestCase):
             rtol=1e-8,
             atol=1e-14,
         )
+
+    def test_photon_hilbert_clock_tilt_cancels_at_fixed_canonical_distribution(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.0, h_GeV_inv=0.12
+        )
+        field_value = 0.4
+        xi = parameters.h_GeV_inv * field_value
+        speed = photon_group_velocity_local(field_value, parameters)
+        metric = np.diag([-1.0, 1.0, 1.0, 1.0])
+        nodes, weights = np.polynomial.legendre.leggauss(96)
+        momenta = 20.0 * (nodes + 1.0)
+        weights = 20.0 * weights
+        distribution = np.exp(-momenta)
+        radial_gradient = -distribution
+        density = np.sum(weights * momenta**3 * distribution) / np.pi**2
+        gradient_density = np.sum(weights * momenta**4 * radial_gradient) / np.pi**2
+
+        def boosted_angular_flux(velocity):
+            lorentz_factor = 1.0 / np.sqrt(1.0 - velocity**2)
+            boost = np.eye(4)
+            boost[0, 0] = boost[3, 3] = lorentz_factor
+            boost[0, 3] = boost[3, 0] = lorentz_factor * velocity
+            inverse_boost = np.linalg.inv(boost)
+            clock = boost @ np.array([1.0, 0.0, 0.0, 0.0])
+            mean_flux = 0.0
+            dipole_flux = 0.0
+            for axis in range(3):
+                for sign in (-1.0, 1.0):
+                    direction = np.eye(3)[axis] * sign
+                    for polarization_axis in range(3):
+                        if polarization_axis == axis:
+                            continue
+                        polarization = np.eye(3)[polarization_axis]
+                        magnetic_direction = np.cross(direction, polarization)
+                        field = np.zeros((4, 4))
+                        amplitude = np.sqrt(speed / (1.0 - xi))
+                        field[1:, 0] = speed * amplitude * polarization
+                        field[0, 1:] = -field[1:, 0]
+                        field[1:, 1:] = amplitude * np.array([
+                            [0.0, magnetic_direction[2], -magnetic_direction[1]],
+                            [-magnetic_direction[2], 0.0, magnetic_direction[0]],
+                            [magnetic_direction[1], -magnetic_direction[0], 0.0],
+                        ])
+                        field = inverse_boost.T @ field @ inverse_boost
+                        field_squared = np.sum(field * (metric @ field @ metric))
+                        maxwell = field @ metric @ field.T - metric * field_squared / 4.0
+                        interaction = photon_interaction_hilbert_stress_tensor(
+                            field, metric, clock, field_value, parameters
+                        )
+                        stress = metric @ (maxwell + interaction) @ metric
+                        mean_flux += stress[0, 3] / 12.0
+                        dipole_flux += direction[2] * stress[0, 3] / 12.0
+            return density * mean_flux + speed * velocity * gradient_density * dipole_flux
+
+        step = 1e-5
+        direct_response = (boosted_angular_flux(step) - boosted_angular_flux(-step)) / (2.0 * step)
+        self.assertLess(abs(direct_response) / density, 1e-8)
+        multipoles = np.zeros((96, 3))
+        actual = photon_action_stress_perturbation_moments(
+            momenta, weights, 1.0, field_value, 0.0, 0.0, 0.002,
+            multipoles, distribution, parameters,
+        )["total_stress_moments"]
+        np.testing.assert_allclose(actual["longitudinal_flux_GeV4"], 0.0, atol=1e-16)
+        source = photon_clock_frame_contact_transport_source(
+            momenta, distribution, radial_gradient, 0.7, field_value, 0.002, parameters
+        )
+        np.testing.assert_array_equal(source, np.zeros_like(source))
 
     def test_photon_clock_frame_response_matches_angular_finite_difference(self):
         parameters = FLRWParameters(
@@ -6171,6 +7686,84 @@ class CoupledFLRWTests(unittest.TestCase):
                 rtol=1e-7,
                 atol=1e-11,
             )
+
+    def test_neutrino_hilbert_anisotropic_stress_prime_matches_finite_difference(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0,
+            lambda_N=0.0,
+            g_GeV_inv=0.03,
+            h_GeV_inv=0.02,
+        )
+        wavenumber = 0.9
+        scale_factor = 0.73
+        conformal_hubble = 0.06
+        field = 0.16
+        field_prime = 0.013
+        mass = 0.29
+        momenta = np.array([0.12, 0.37, 0.81])
+        weights = np.array([0.03, 0.11, 0.07])
+        distribution_gradient = np.array([-0.4, -0.2, -0.08])
+        multipoles = np.array(
+            [
+                [0.2 + 0.03j, -0.04j, 0.02 + 0.01j],
+                [0.1 - 0.02j, 0.03 + 0.01j, -0.01j],
+                [-0.05j, 0.02 - 0.03j, 0.04 + 0.02j],
+            ]
+        )
+        next_multipole = np.array([0.002j, -0.001, 0.003 + 0.001j])
+        multipole_rhs = neutrino_scalar_mode_rhs(
+            multipoles,
+            wavenumber,
+            momenta,
+            mass,
+            scale_factor,
+            distribution_gradient,
+            field,
+            0.002 - 0.001j,
+            0.001 + 0.002j,
+            -0.003 + 0.001j,
+            0.005 - 0.003j,
+            next_multipole,
+            parameters,
+            background_distribution=np.array([0.8, 0.4, 0.1]),
+        )
+        actual = neutrino_worldline_hilbert_anisotropic_stress_prime(
+            momenta,
+            weights,
+            mass,
+            scale_factor,
+            field,
+            field_prime,
+            conformal_hubble,
+            multipoles,
+            multipole_rhs,
+            parameters,
+        )
+
+        step = 1e-6
+        upper_stress = neutrino_worldline_hilbert_stress_multipoles(
+            momenta,
+            weights,
+            mass,
+            scale_factor + step * scale_factor * conformal_hubble,
+            field + step * field_prime,
+            multipoles + step * multipole_rhs,
+            parameters,
+        )
+        lower_stress = neutrino_worldline_hilbert_stress_multipoles(
+            momenta,
+            weights,
+            mass,
+            scale_factor - step * scale_factor * conformal_hubble,
+            field - step * field_prime,
+            multipoles - step * multipole_rhs,
+            parameters,
+        )
+        expected = (
+            upper_stress["longitudinal_anisotropic_stress_GeV4"]
+            - lower_stress["longitudinal_anisotropic_stress_GeV4"]
+        ) / (2.0 * step)
+        np.testing.assert_allclose(actual, expected, rtol=1e-8, atol=1e-14)
 
     def test_neutrino_hilbert_clock_frame_response_matches_worldline_angular_average(self):
         parameters = FLRWParameters(
@@ -7609,6 +9202,1363 @@ class CoupledFLRWTests(unittest.TestCase):
             self.assertGreater(background["H_GeV"], 0.0)
             self.assertGreater(background["rho_total_GeV4"], 0.0)
 
+    def test_finite_h_scalar_mode_assembles_delta_neff_neutrinos(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.4,
+            lambda_N=0.2,
+            g_GeV_inv=0.08,
+            h_GeV_inv=0.025,
+            Z_theta=1.4,
+            Mpl_GeV=1.3,
+            neutrino_masses_GeV=(0.29, 0.0, 0.51),
+            N_eff=3.046,
+        )
+        wavenumber = 0.9
+        scale_factor = 0.8
+        conformal_hubble = 0.11
+        bare_density = 0.6
+        baryon_density = 0.08
+        field = 0.2
+        field_prime = 0.03
+        theta_prime = 0.12
+        momenta = np.array([0.12, 0.37, 0.81])
+        weights = np.array([0.03, 0.11, 0.07])
+        physical_momenta = momenta / scale_factor
+        physical_weights = weights / scale_factor
+        photon_distribution = np.array([0.8, 0.4, 0.1])
+        neutrino_distribution = np.array([0.7, 0.35, 0.12])
+        photon_isotropic = np.zeros((3, 4), dtype=complex)
+        photon_isotropic[:, 0] = photon_distribution
+        photon_background = photon_maxwell_stress_multipoles(
+            momenta,
+            weights,
+            scale_factor,
+            field,
+            photon_isotropic,
+            parameters,
+        )
+        neutrino_background = relic_neutrino_components(
+            scale_factor,
+            parameters,
+            field,
+        )
+        neutrino_background_enthalpy = neutrino_background[
+            "rho_plus_pressure_uncoupled_GeV4"
+        ]
+        neutrino_background_source = neutrino_background["scalar_source_GeV3"]
+        photon_source = isotropic_fluid_scalar_source(
+            photon_background["delta_rho_GeV4"],
+            photon_background["delta_pressure_GeV4"],
+            parameters,
+        )
+        background_source = (
+            parameters.eta_GeV_inv * bare_density
+            + parameters.eta_GeV_inv * baryon_density
+            + photon_source
+            + neutrino_background_source
+        )
+        background = {
+            "rho_m_bare_GeV4": bare_density,
+            "N_GeV": field,
+            "N_prime_GeV2": field_prime,
+            "N_second_prime_GeV3": (
+                -2.0 * conformal_hubble * field_prime
+                - scale_factor**2
+                * (potential_derivative(field, parameters) + background_source)
+            ),
+            "Theta_prime_GeV2": theta_prime,
+            "Theta_second_prime_GeV3": -2.0 * conformal_hubble * theta_prime,
+            "rho_plus_pressure_matter_uncoupled_GeV4": (
+                bare_density
+                + photon_background["delta_rho_GeV4"]
+                + photon_background["delta_pressure_GeV4"]
+                + neutrino_background_enthalpy
+            ),
+        }
+        perturbations = {
+            "delta_m": 0.04 - 0.01j,
+            "velocity_m": -0.03 + 0.02j,
+            "delta_N_GeV": 0.012 - 0.003j,
+            "delta_N_prime_GeV2": -0.02 + 0.005j,
+            "delta_Theta_GeV": 0.015 + 0.002j,
+            "delta_Theta_prime_GeV2": -0.01 + 0.004j,
+        }
+        photon_multipoles = np.array(
+            [
+                [0.02 + 0.01j, 0.01 - 0.002j, 0.006 + 0.003j, -0.001j],
+                [-0.01j, 0.008 + 0.002j, -0.004j, 0.002],
+                [0.004 - 0.002j, -0.005j, 0.002 + 0.001j, -0.001],
+            ]
+        )
+        photon_phase_space = {
+            "comoving_momenta_GeV": momenta,
+            "comoving_quadrature_weights_GeV": weights,
+            "background_distribution": photon_distribution,
+            "distribution_radial_gradient": np.array([-0.2, -0.1, -0.03]),
+            "intensity_multipoles": photon_multipoles,
+            "polarization_multipoles": np.zeros_like(photon_multipoles),
+            "next_intensity_multipole": np.array(
+                [0.002j, -0.001, 0.003 + 0.001j]
+            ),
+            "next_polarization_multipole": np.zeros(3, dtype=complex),
+        }
+        baryon_phase_space = {
+            "rho_bare_GeV4": baryon_density,
+            "density_contrast": 0.015 - 0.006j,
+            "velocity_projection": -0.002 + 0.001j,
+            "homogeneous_distribution_derivative": np.array(
+                [-0.5, -0.3, -0.12]
+            ),
+            "opacity_per_conformal_time": np.array([0.08, 0.05, 0.02]),
+        }
+        base_neutrino_multipoles = np.array(
+            [
+                [0.03 + 0.01j, 0.02 - 0.01j, -0.004j],
+                [-0.02j, -0.01 + 0.005j, 0.003],
+                [0.01 - 0.002j, 0.004j, 0.002 - 0.001j],
+            ]
+        )
+        base_neutrino_next = np.array([0.002j, -0.001, 0.003 + 0.001j])
+        neutrino_phase_space = [
+            {
+                "comoving_momenta_GeV": momenta,
+                "comoving_quadrature_weights_GeV": weights,
+                "background_distribution": neutrino_distribution,
+                "distribution_radial_gradient": np.array([-0.4, -0.2, -0.08]),
+                "distribution_multipoles": (1.0 + 0.2 * index)
+                * base_neutrino_multipoles,
+                "next_multipole": (1.0 + 0.2 * index) * base_neutrino_next,
+            }
+            for index in range(len(parameters.neutrino_masses_GeV))
+        ]
+        neutrino_phase_space.append(
+            {
+                "comoving_momenta_GeV": momenta,
+                "comoving_quadrature_weights_GeV": weights,
+                "background_distribution": neutrino_distribution,
+                "distribution_radial_gradient": np.array(
+                    [-0.4, -0.2, -0.08]
+                ),
+                "distribution_multipoles": base_neutrino_multipoles,
+                "next_multipole": base_neutrino_next,
+                "degeneracy": parameters.N_eff
+                - len(parameters.neutrino_masses_GeV),
+            }
+        )
+
+        actual = assemble_coupled_dust_photon_scalar_mode(
+            wavenumber,
+            conformal_hubble,
+            scale_factor,
+            parameters,
+            background,
+            perturbations,
+            photon_phase_space,
+            neutrino_phase_space,
+            baryon_phase_space,
+        )
+        metric = actual["metric"]
+        self.assertEqual(len(actual["rhs"]["neutrinos"]), 4)
+        self.assertEqual(len(actual["component_stress_moments"]["neutrinos"]), 4)
+        expected_metric = newtonian_gauge_metric_constraints(
+            wavenumber,
+            conformal_hubble,
+            scale_factor,
+            parameters.Mpl_GeV,
+            actual["stress_moments"]["delta_rho_GeV4"],
+            actual["stress_moments"]["longitudinal_flux_GeV4"],
+            actual["stress_moments"]["longitudinal_anisotropic_stress_GeV4"],
+        )
+        for key in ("phi", "psi", "phi_prime_GeV"):
+            np.testing.assert_allclose(
+                metric[key], expected_metric[key], rtol=1e-12, atol=1e-14
+            )
+        np.testing.assert_allclose(
+            actual["metric_constraint_residual"]["phi"], 0.0j, atol=1e-12
+        )
+        np.testing.assert_allclose(
+            actual["metric_constraint_residual"]["psi"], 0.0j, atol=1e-12
+        )
+
+        expected_neutrino_sources = []
+        expected_neutrino_shear_primes = []
+        expected_neutrino_bare_stresses = []
+        neutrino_mode_masses = parameters.neutrino_masses_GeV + (0.0,)
+        for index, (mass, state) in enumerate(
+            zip(neutrino_mode_masses, neutrino_phase_space)
+        ):
+            degeneracy = state.get("degeneracy", 1.0)
+            expected_source = neutrino_scalar_source_perturbation(
+                physical_momenta,
+                physical_weights,
+                mass,
+                state["distribution_multipoles"],
+                neutrino_distribution,
+                metric["phi"],
+                parameters,
+                degeneracy,
+            )
+            expected_neutrino_sources.append(expected_source)
+            np.testing.assert_allclose(
+                actual["component_scalar_sources_GeV3"]["neutrinos"][index],
+                expected_source,
+                rtol=1e-12,
+                atol=1e-14,
+            )
+            expected_rhs = neutrino_scalar_mode_rhs(
+                state["distribution_multipoles"],
+                wavenumber,
+                momenta,
+                mass,
+                scale_factor,
+                state["distribution_radial_gradient"],
+                field,
+                perturbations["delta_N_GeV"],
+                metric["psi"],
+                metric["phi"],
+                -1j
+                * wavenumber
+                * perturbations["delta_Theta_GeV"]
+                / theta_prime,
+                state["next_multipole"],
+                parameters,
+                background_distribution=neutrino_distribution,
+            )
+            np.testing.assert_allclose(
+                actual["rhs"]["neutrinos"][index],
+                expected_rhs,
+                rtol=1e-13,
+                atol=1e-14,
+            )
+            expected_neutrino_shear_primes.append(
+                neutrino_worldline_hilbert_anisotropic_stress_prime(
+                    momenta,
+                    weights,
+                    mass,
+                    scale_factor,
+                    field,
+                    field_prime,
+                    conformal_hubble,
+                    state["distribution_multipoles"],
+                    expected_rhs,
+                    parameters,
+                    degeneracy,
+                    canonical_momentum=True,
+                )
+            )
+            expected_neutrino_bare_stresses.append(
+                uncoupled_kinetic_stress_multipoles(
+                    momenta,
+                    weights,
+                    mass,
+                    scale_factor,
+                    state["distribution_multipoles"],
+                    degeneracy,
+                )
+            )
+
+        aggregate_stress = actual["component_stress_moments"]["neutrinos"][-1]
+        self.assertGreater(abs(aggregate_stress["delta_rho_GeV4"]), 0.0)
+        self.assertGreater(abs(expected_neutrino_sources[-1]), 0.0)
+        self.assertGreater(abs(expected_neutrino_shear_primes[-1]), 0.0)
+
+        expected_baryon_source = coupled_pressureless_matter_scalar_source_perturbation(
+            baryon_density,
+            baryon_phase_space["density_contrast"],
+            parameters,
+        )
+        np.testing.assert_allclose(
+            actual["component_scalar_sources_GeV3"]["baryons"],
+            expected_baryon_source,
+            rtol=1e-13,
+            atol=1e-14,
+        )
+        expected_scalar_source = sum_scalar_source_perturbations(
+            actual["component_scalar_sources_GeV3"]["dust"],
+            expected_baryon_source,
+            actual["component_scalar_sources_GeV3"]["photon"],
+            *expected_neutrino_sources,
+        )
+        np.testing.assert_allclose(
+            actual["scalar_source_perturbation_GeV3"],
+            expected_scalar_source,
+            rtol=1e-13,
+            atol=1e-14,
+        )
+        expected_total_stress = sum_scalar_stress_moments(
+            actual["component_stress_moments"]["dust"],
+            *actual["component_stress_moments"]["baryons"],
+            actual["component_stress_moments"]["photon"],
+            *actual["component_stress_moments"]["neutrinos"],
+            actual["component_stress_moments"]["N"],
+            actual["component_stress_moments"]["Theta"],
+        )
+        for key, expected_value in expected_total_stress.items():
+            np.testing.assert_allclose(
+                actual["stress_moments"][key],
+                expected_value,
+                rtol=1e-13,
+                atol=1e-14,
+            )
+        expected_uncoupled_stress = sum_scalar_stress_moments(
+            perfect_fluid_scalar_stress_moments(
+                bare_density,
+                0.0,
+                perturbations["delta_m"],
+                perturbations["velocity_m"],
+            ),
+            actual["component_stress_moments"]["photon_maxwell"],
+            *expected_neutrino_bare_stresses,
+            perfect_fluid_scalar_stress_moments(
+                baryon_density,
+                0.0,
+                baryon_phase_space["density_contrast"],
+                baryon_phase_space["velocity_projection"],
+            ),
+        )
+        for key, expected_value in expected_uncoupled_stress.items():
+            np.testing.assert_allclose(
+                actual["uncoupled_stress_moments"][key],
+                expected_value,
+                rtol=1e-13,
+                atol=1e-14,
+            )
+        clock_background = dict(background)
+        clock_background["rho_plus_pressure_matter_uncoupled_GeV4"] += (
+            baryon_density
+        )
+        expected_clock_current = modeled_matter_clock_current_divergence_perturbation(
+            wavenumber,
+            field,
+            theta_prime,
+            -1j
+            * wavenumber
+            * perturbations["delta_Theta_GeV"]
+            / theta_prime,
+            parameters,
+            clock_background,
+            expected_uncoupled_stress,
+        )
+        np.testing.assert_allclose(
+            actual["clock_current_divergence_perturbation_GeV3"],
+            expected_clock_current,
+            rtol=1e-13,
+            atol=1e-14,
+        )
+        uncoupled_stress_without_aggregate = dict(expected_uncoupled_stress)
+        uncoupled_stress_without_aggregate["longitudinal_flux_GeV4"] -= (
+            expected_neutrino_bare_stresses[-1]["longitudinal_flux_GeV4"]
+        )
+        clock_current_without_aggregate = (
+            modeled_matter_clock_current_divergence_perturbation(
+                wavenumber,
+                field,
+                theta_prime,
+                -1j
+                * wavenumber
+                * perturbations["delta_Theta_GeV"]
+                / theta_prime,
+                parameters,
+                clock_background,
+                uncoupled_stress_without_aggregate,
+            )
+        )
+        self.assertGreater(
+            abs(expected_clock_current - clock_current_without_aggregate),
+            0.0,
+        )
+
+        baryon_rhs = actual["rhs"]["baryons"]
+        inertial_mass_factor = 1.0 + (
+            parameters.g_GeV_inv + parameters.h_GeV_inv
+        ) * field
+        np.testing.assert_allclose(
+            baryon_rhs["photon_momentum_transfer_GeV5"]
+            + baryon_density
+            * inertial_mass_factor
+            * baryon_rhs["baryon_velocity_collision_source_GeV"],
+            0.0,
+            rtol=1e-12,
+            atol=1e-14,
+        )
+
+        photon_rhs = actual["rhs"]["photon"]["intensity_multipoles_prime"]
+        bare_photon_stress = uncoupled_kinetic_stress_multipoles(
+            momenta, weights, 0.0, scale_factor, photon_multipoles, 2.0
+        )
+        bare_photon_rhs_stress = uncoupled_kinetic_stress_multipoles(
+            momenta, weights, 0.0, scale_factor, photon_rhs, 2.0
+        )
+        photon_speed = photon_group_velocity_local(field, parameters)
+        photon_shear_prime = photon_speed * (
+            bare_photon_rhs_stress["longitudinal_anisotropic_stress_GeV4"]
+            + (
+                photon_speed_log_derivative(field, parameters) * field_prime
+                - 4.0 * conformal_hubble
+            )
+            * bare_photon_stress["longitudinal_anisotropic_stress_GeV4"]
+        )
+        expected_psi_prime = metric["phi_prime_GeV"] + (
+            3.0
+            * scale_factor**2
+            / (2.0 * parameters.Mpl_GeV**2 * wavenumber**2)
+            * (
+                2.0
+                * conformal_hubble
+                * actual["stress_moments"][
+                    "longitudinal_anisotropic_stress_GeV4"
+                ]
+                + photon_shear_prime
+                + sum(expected_neutrino_shear_primes, 0.0j)
+            )
+        )
+        np.testing.assert_allclose(
+            metric["psi_prime_GeV"],
+            expected_psi_prime,
+            rtol=1e-12,
+            atol=1e-14,
+        )
+
+    def test_finite_h_massive_neutrino_clock_stress_obeys_energy_conservation(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0,
+            lambda_N=0.0,
+            g_GeV_inv=0.0,
+            h_GeV_inv=0.02,
+            Z_theta=1.4,
+        )
+        wavenumber = 1.1
+        mass = 0.29
+        field = 5e-6
+        theta_prime = 0.12
+        scale_factor = 1.0
+        neutrino_temperature = 0.3
+        nodes, weights = np.polynomial.legendre.leggauss(512)
+        dimensionless_momenta = 20.0 * (nodes + 1.0)
+        momenta = neutrino_temperature * dimensionless_momenta
+        quadrature_weights = 20.0 * neutrino_temperature * weights
+        background_distribution = 1.0 / (
+            np.exp(dimensionless_momenta) + 1.0
+        )
+        distribution_gradient = (
+            -background_distribution
+            * (1.0 - background_distribution)
+            / neutrino_temperature
+        )
+        spectral_shape = background_distribution * (1.0 - background_distribution)
+        angular_shape = np.zeros(3, dtype=complex)
+        multipoles = spectral_shape[:, None] * angular_shape
+        next_multipole = np.zeros_like(spectral_shape, dtype=complex)
+        delta_theta = 0.015 + 0.002j
+        delta_theta_prime = -0.01 + 0.004j
+        clock_velocity = -1j * wavenumber * delta_theta / theta_prime
+        clock_velocity_prime = -1j * wavenumber * (
+            delta_theta_prime / theta_prime
+        )
+        multipole_rhs = neutrino_scalar_mode_rhs(
+            multipoles,
+            wavenumber,
+            momenta,
+            mass,
+            scale_factor,
+            distribution_gradient,
+            field,
+            0.0,
+            0.0j,
+            0.0j,
+            clock_velocity,
+            next_multipole,
+            parameters,
+            background_distribution=background_distribution,
+        )
+        neutrino_stress = neutrino_kinetic_stress_multipoles(
+            momenta,
+            quadrature_weights,
+            mass,
+            scale_factor,
+            field,
+            multipoles,
+            parameters,
+        )
+        neutrino_stress_rhs = neutrino_kinetic_stress_multipoles(
+            momenta,
+            quadrature_weights,
+            mass,
+            scale_factor,
+            field,
+            multipole_rhs,
+            parameters,
+        )
+        contact_transport = neutrino_worldline_hilbert_clock_contact_transport_source(
+            momenta,
+            mass,
+            scale_factor,
+            field,
+            clock_velocity,
+            background_distribution,
+            distribution_gradient,
+            wavenumber,
+            parameters,
+        )
+        contact_only_multipoles = np.zeros_like(multipoles)
+        contact_only_multipoles[:, 0] = contact_transport
+        contact_only_stress = neutrino_worldline_hilbert_stress_multipoles(
+            momenta,
+            quadrature_weights,
+            mass,
+            scale_factor,
+            field,
+            contact_only_multipoles,
+            parameters,
+        )
+        neutrino_background_multipoles = np.zeros_like(multipoles)
+        neutrino_background_multipoles[:, 0] = background_distribution
+        neutrino_background_stress = uncoupled_kinetic_stress_multipoles(
+            momenta,
+            quadrature_weights,
+            mass,
+            scale_factor,
+            neutrino_background_multipoles,
+        )
+        neutrino_bare_stress = uncoupled_kinetic_stress_multipoles(
+            momenta,
+            quadrature_weights,
+            mass,
+            scale_factor,
+            multipoles,
+        )
+        clock_frame_stress = neutrino_worldline_hilbert_clock_frame_response_moments(
+            momenta,
+            quadrature_weights,
+            mass,
+            field,
+            clock_velocity,
+            background_distribution,
+            parameters,
+        )
+        self.assertGreater(
+            abs(clock_frame_stress["longitudinal_flux_GeV4"]), 1e-12
+        )
+        self.assertGreater(
+            abs(clock_frame_stress["longitudinal_flux_GeV4"]), 1e-12
+        )
+        np.testing.assert_allclose(
+            contact_only_stress["delta_rho_GeV4"],
+            -1j * wavenumber * clock_frame_stress["longitudinal_flux_GeV4"],
+            rtol=1e-12,
+            atol=1e-14,
+        )
+        clock_current = modeled_matter_clock_current_divergence_perturbation(
+            wavenumber,
+            field,
+            theta_prime,
+            clock_velocity,
+            parameters,
+            {
+                "rho_plus_pressure_matter_uncoupled_GeV4": (
+                    neutrino_background_stress["delta_rho_GeV4"]
+                    + neutrino_background_stress["delta_pressure_GeV4"]
+                )
+            },
+            neutrino_bare_stress,
+        )
+        _, theta_second_prime = clock_field_perturbation_rhs(
+            delta_theta,
+            delta_theta_prime,
+            wavenumber,
+            0.0,
+            scale_factor,
+            theta_prime,
+            0.0,
+            parameters.Z_theta,
+            0.0j,
+            0.0j,
+            0.0j,
+            clock_current,
+        )
+        clock_stress = canonical_scalar_stress_moments(
+            theta_prime,
+            delta_theta,
+            delta_theta_prime,
+            scale_factor,
+            0.0j,
+            wavenumber,
+            kinetic_normalization=parameters.Z_theta,
+        )
+        clock_stress_rhs = canonical_scalar_stress_moments(
+            theta_prime,
+            delta_theta,
+            theta_second_prime,
+            scale_factor,
+            0.0j,
+            wavenumber,
+            kinetic_normalization=parameters.Z_theta,
+        )
+        total_stress = sum_scalar_stress_moments(
+            neutrino_stress,
+            clock_stress,
+        )
+        total_stress_rhs = sum_scalar_stress_moments(
+            neutrino_stress_rhs,
+            clock_stress_rhs,
+        )
+        residual_components = {
+            "neutrino_density_rate": neutrino_stress_rhs["delta_rho_GeV4"],
+            "clock_density_rate": clock_stress_rhs["delta_rho_GeV4"],
+            "neutrino_flux": neutrino_stress["longitudinal_flux_GeV4"],
+            "clock_contact_flux": clock_frame_stress[
+                "longitudinal_flux_GeV4"
+            ],
+            "clock_field_flux": clock_stress["longitudinal_flux_GeV4"],
+            "neutrino_contact_transport_rate": np.sum(
+                quadrature_weights
+                * momenta**2
+                * np.hypot(momenta, mass)
+                * contact_transport
+            )
+            / (2.0 * np.pi**2),
+            "contact_source_hilbert_density_rate": contact_only_stress[
+                "delta_rho_GeV4"
+            ],
+            "neutrino_sector_residual": (
+                neutrino_stress_rhs["delta_rho_GeV4"]
+                + 1j
+                * wavenumber
+                * neutrino_stress["longitudinal_flux_GeV4"]
+            ),
+            "clock_field_residual": (
+                clock_stress_rhs["delta_rho_GeV4"]
+                + 1j
+                * wavenumber
+                * clock_stress["longitudinal_flux_GeV4"]
+            ),
+            "contact_divergence": (
+                1j
+                * wavenumber
+                * clock_frame_stress["longitudinal_flux_GeV4"]
+            ),
+        }
+        np.testing.assert_allclose(
+            total_stress_rhs["delta_rho_GeV4"]
+            + 1j * wavenumber * total_stress["longitudinal_flux_GeV4"],
+            0.0j,
+            rtol=1e-12,
+            atol=1e-14,
+            err_msg=f"Massive-neutrino balance terms: {residual_components}",
+        )
+
+
+    def test_uncoupled_assembled_mode_obeys_expanding_covariant_conservation(self):
+        nodes, weights = np.polynomial.legendre.leggauss(96)
+        thermal_momenta = 20.0 * (nodes + 1.0)
+        thermal_weights = 20.0 * weights
+        scale_factor = 0.8
+        photon_temperature = 0.25
+        neutrino_temperature = 0.15
+        photon_distribution = 1.0 / np.expm1(thermal_momenta)
+        neutrino_distribution = 1.0 / (np.exp(thermal_momenta) + 1.0)
+        photon_momenta = thermal_momenta * photon_temperature
+        photon_weights = thermal_weights * photon_temperature
+        photon_density = np.sum(
+            photon_weights * photon_momenta**3 * photon_distribution
+        ) / (np.pi**2 * scale_factor**4)
+        parameters = FLRWParameters(
+            m_phi_GeV=0.04, lambda_N=0.02, g_GeV_inv=0.0, h_GeV_inv=0.0,
+            Mpl_GeV=1.0, neutrino_masses_GeV=(0.0, 0.0, 0.0),
+            N_eff=3.046, T_nu0_GeV=neutrino_temperature,
+        )
+        initial = FLRWInitialConditions(
+            N_GeV=0.1, Ndot_GeV2=0.015, rho_m_bare_i_GeV4=0.2,
+            rho_gamma_i_GeV4=photon_density, Theta_dot_i_GeV2=0.05,
+            scale_factor_i=scale_factor,
+        )
+        amplitudes = np.array([0.001, 0.0002j, -0.0001, 0.00002j])
+        photon_state = {
+            "comoving_momenta_GeV": photon_momenta,
+            "comoving_quadrature_weights_GeV": photon_weights,
+            "background_distribution": photon_distribution,
+            "distribution_radial_gradient": -photon_distribution * (1.0 + photon_distribution) / photon_temperature,
+            "intensity_multipoles": photon_distribution[:, None] * amplitudes,
+            "polarization_multipoles": np.zeros((96, 4), dtype=complex),
+        }
+        neutrino_state = {
+            "comoving_momenta_GeV": thermal_momenta * neutrino_temperature,
+            "comoving_quadrature_weights_GeV": thermal_weights * neutrino_temperature,
+            "background_distribution": 2.0 * neutrino_distribution,
+            "distribution_radial_gradient": -2.0 * neutrino_distribution * (1.0 - neutrino_distribution) / neutrino_temperature,
+            "distribution_multipoles": 2.0 * neutrino_distribution[:, None] * amplitudes,
+        }
+        neutrino_states = [dict(neutrino_state) for _ in range(3)]
+        neutrino_states.append(dict(neutrino_state, degeneracy=parameters.N_eff - 3.0))
+        kinetic_neutrino_density = 0.0
+        for state in neutrino_states:
+            homogeneous_multipoles = np.zeros((96, 3))
+            homogeneous_multipoles[:, 0] = state["background_distribution"]
+            kinetic_neutrino_density += uncoupled_kinetic_stress_multipoles(
+                state["comoving_momenta_GeV"], state["comoving_quadrature_weights_GeV"],
+                0.0, scale_factor, homogeneous_multipoles, state.get("degeneracy", 1.0),
+            )["delta_rho_GeV4"]
+        self.assertAlmostEqual(
+            kinetic_neutrino_density / relic_neutrino_components(
+                scale_factor, parameters
+            )["rho_GeV4"], 1.0, places=12,
+        )
+        perturbations = {
+            "delta_m": 0.002, "velocity_m": 0.0003j,
+            "delta_N_GeV": 0.0001, "delta_N_prime_GeV2": 0.00002,
+            "delta_Theta_GeV": 0.00003, "delta_Theta_prime_GeV2": 0.00001,
+            "baryon_density_contrast": 0.001, "baryon_velocity_projection": -0.0002j,
+        }
+        for masses, coupling_g, coupling_h in (
+            ((0.0, 0.0, 0.0), 0.0, 0.0), ((0.1, 0.2, 0.3), 0.0, 0.0),
+            ((0.0, 0.0, 0.0), 0.0, 0.01), ((0.1, 0.2, 0.3), 0.0, 0.001),
+            ((0.0, 0.0, 0.0), 0.02, 0.01), ((0.1, 0.2, 0.3), 0.002, 0.001),
+            ((0.1, 0.2, 0.3), 0.02, 0.01),
+        ):
+            with self.subTest(neutrino_masses_GeV=masses, g=coupling_g, h=coupling_h):
+                mode_parameters = replace(parameters, neutrino_masses_GeV=masses,
+                                          g_GeV_inv=coupling_g, h_GeV_inv=coupling_h)
+                mode_initial = replace(initial, rho_gamma_i_GeV4=photon_density * photon_speed_ratio(
+                    initial.N_GeV, mode_parameters
+                ))
+                result = solve_coupled_scalar_mode(
+                    0.4, mode_parameters, mode_initial, (0.0, 0.04), perturbations, photon_state,
+                    neutrino_phase_space=neutrino_states, baryon_fraction=0.15,
+                    opacity_per_conformal_time=0.03, max_step=0.01,
+                    t_eval=np.array([0.0, 0.02, 0.04]),
+                    return_conservation_history=True, return_metric_history=True,
+                )
+                self.assertTrue(result["solution"].success)
+                diagnostics = result["conservation_history"]
+                for key in ("energy_relative_residual", "momentum_relative_residual",
+                            "background_energy_relative_residual"):
+                    self.assertLess(np.max(diagnostics[key]), 1e-6, (key, diagnostics[key]))
+                for key in ("phi", "psi"):
+                    residual = diagnostics[key + "_prime_residual_GeV"]
+                    reference = result["metric_history"][key + "_prime_GeV"]
+                    self.assertLess(np.max(abs(residual)) / np.max(abs(reference)), 1e-6)
+
+    def test_standard_radiation_adiabatic_data_are_curvature_normalized(self):
+        nodes, weights = np.polynomial.legendre.leggauss(96)
+        thermal_momenta = 20.0 * (nodes + 1.0)
+        thermal_weights = 20.0 * weights
+        temperature = 0.25
+        neutrino_temperature = 0.15
+        scale = 0.8
+        photon_distribution = 1.0 / np.expm1(thermal_momenta)
+        neutrino_distribution = 1.0 / (np.exp(thermal_momenta) + 1.0)
+        photon_density = np.sum(
+            thermal_weights * thermal_momenta**3 * photon_distribution
+        ) * temperature**4 / (np.pi**2 * scale**4)
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0, lambda_N=0.0, g_GeV_inv=0.0, h_GeV_inv=0.0,
+            Mpl_GeV=1.0, neutrino_masses_GeV=(0.0, 0.0, 0.0),
+            N_eff=3.046, T_nu0_GeV=neutrino_temperature,
+        )
+        initial = FLRWInitialConditions(
+            N_GeV=0.0, Ndot_GeV2=0.0, rho_m_bare_i_GeV4=photon_density * 1e-8,
+            rho_gamma_i_GeV4=photon_density, Theta_dot_i_GeV2=np.sqrt(photon_density) * 1e-8,
+            scale_factor_i=scale,
+        )
+        photon_state = {
+            "comoving_momenta_GeV": thermal_momenta * temperature,
+            "comoving_quadrature_weights_GeV": thermal_weights * temperature,
+            "background_distribution": photon_distribution,
+            "distribution_radial_gradient": -photon_distribution * (1.0 + photon_distribution) / temperature,
+            "intensity_multipoles": np.zeros((96, 5), dtype=complex),
+            "polarization_multipoles": np.zeros((96, 5), dtype=complex),
+        }
+        neutrino_state = {
+            "comoving_momenta_GeV": thermal_momenta * neutrino_temperature,
+            "comoving_quadrature_weights_GeV": thermal_weights * neutrino_temperature,
+            "background_distribution": 2.0 * neutrino_distribution,
+            "distribution_radial_gradient": -2.0 * neutrino_distribution * (1.0 - neutrino_distribution) / neutrino_temperature,
+            "distribution_multipoles": np.zeros((96, 5), dtype=complex),
+        }
+        neutrino_states = [dict(neutrino_state) for _ in range(3)]
+        neutrino_states.append(dict(neutrino_state, degeneracy=parameters.N_eff - 3.0))
+        background = background_quantities(0.0, [0.0, 0.0, 0.0, 0.0], parameters, initial)
+        hubble = scale * background["H_GeV"]
+        wavenumber = 0.002 * hubble
+        data = standard_radiation_adiabatic_initial_conditions(
+            wavenumber, parameters, initial, photon_state,
+            neutrino_phase_space=neutrino_states, photon_tight_coupling=False,
+            curvature_perturbation=0.001,
+        )
+        mildly_matter_contaminated_initial = replace(
+            initial,
+            rho_m_bare_i_GeV4=(
+                background["rho_gamma_GeV4"]
+                + background["rho_neutrino_GeV4"]
+            ) * 5e-4,
+        )
+        with self.assertRaisesRegex(ValueError, "radiation-dominated"):
+            coupled_radiation_adiabatic_initial_conditions(
+                wavenumber, parameters, mildly_matter_contaminated_initial,
+                photon_state, neutrino_phase_space=neutrino_states,
+                photon_tight_coupling=False,
+            )
+        approximate_data = coupled_radiation_adiabatic_initial_conditions(
+            wavenumber,
+            parameters,
+            mildly_matter_contaminated_initial,
+            photon_state,
+            neutrino_phase_space=neutrino_states,
+            photon_tight_coupling=False,
+            maximum_nonradiation_fraction=1e-3,
+        )
+        self.assertAlmostEqual(
+            approximate_data["nonradiation_fraction"], 5e-4, delta=1e-8
+        )
+        self.assertAlmostEqual(data["free_radiation_fraction"], 1.0)
+        self.assertAlmostEqual(data["phi_leading"] / data["psi_leading"] , 1.4)
+        self.assertEqual(np.count_nonzero(photon_state["intensity_multipoles"]), 0)
+        result = solve_coupled_scalar_mode(
+            wavenumber, parameters, initial, (0.0, 0.02), data["initial_perturbations"],
+            data["photon_phase_space"], neutrino_phase_space=data["neutrino_phase_space"],
+            max_step=0.01, t_eval=np.array([0.0, 0.01, 0.02]), return_metric_history=True,
+        )
+        self.assertTrue(result["solution"].success)
+        metric = result["metric_history"]
+        self.assertLess(abs(metric["phi"][0] / data["phi_leading"] - 1.0), 1e-5)
+        self.assertLess(abs(metric["psi"][0] / data["psi_leading"] - 1.0), 1e-5)
+        self.assertLess(abs(metric["phi_prime_GeV"][0]) / (hubble * abs(data["phi_leading"])), 1e-5)
+        multipoles = data["photon_phase_space"]["intensity_multipoles"]
+        photon_stress = photon_action_stress_perturbation_moments(
+            photon_state["comoving_momenta_GeV"], photon_state["comoving_quadrature_weights_GeV"],
+            scale, 0.0, 0.0, metric["phi"][0], 0.0, multipoles,
+            photon_distribution, parameters,
+        )["total_stress_moments"]
+        photon_contrast = photon_stress["delta_rho_GeV4"] / photon_density
+        measured_curvature = -metric["phi"][0] + photon_contrast / 4.0
+        self.assertLess(abs(measured_curvature / data["curvature_perturbation"] - 1.0), 1e-5)
+        matter_contrast = data["initial_perturbations"]["delta_m"]
+        self.assertLess(abs(matter_contrast / (0.75 * photon_contrast) - 1.0), 1e-5)
+        unstable_parameters = replace(parameters, h_GeV_inv=0.02)
+        unstable_initial = replace(
+            initial, N_GeV=0.1,
+            rho_gamma_i_GeV4=photon_density * photon_speed_ratio(0.1, unstable_parameters),
+        )
+        with self.assertRaisesRegex(ValueError, "clock gradient coefficient"):
+            coupled_radiation_adiabatic_initial_conditions(
+                wavenumber, unstable_parameters, unstable_initial, photon_state,
+                neutrino_phase_space=neutrino_states, photon_tight_coupling=False,
+            )
+        coupled_parameters = replace(parameters, h_GeV_inv=2e-6)
+        radiation_density = photon_density + background["rho_neutrino_GeV4"]
+        coupled_initial = replace(
+            initial, N_GeV=0.1,
+            rho_gamma_i_GeV4=photon_density * photon_speed_ratio(0.1, coupled_parameters),
+            Theta_dot_i_GeV2=np.sqrt(2.0 * radiation_density * 1e-6),
+        )
+        coupled_data = coupled_radiation_adiabatic_initial_conditions(
+            wavenumber, coupled_parameters, coupled_initial, photon_state,
+            neutrino_phase_space=neutrino_states, photon_tight_coupling=False,
+            curvature_perturbation=0.001,
+        )
+        self.assertNotEqual(coupled_data["initial_perturbations"]["delta_N_prime_GeV2"], 0.0)
+        coupled_result = solve_coupled_scalar_mode(
+            wavenumber, coupled_parameters, coupled_initial, (0.0, 0.02),
+            coupled_data["initial_perturbations"], coupled_data["photon_phase_space"],
+            neutrino_phase_space=coupled_data["neutrino_phase_space"],
+            max_step=0.01, t_eval=np.array([0.0, 0.01, 0.02]), return_metric_history=True,
+        )
+        self.assertTrue(coupled_result["solution"].success)
+        for potential in ("phi", "psi"):
+            self.assertLess(abs(coupled_result["metric_history"][potential][0]
+                                / coupled_data[potential + "_leading"] - 1.0), 1e-5)
+        coupled_background = background_quantities(
+            0.0, [coupled_initial.N_GeV, coupled_initial.Ndot_GeV2, 0.0, 0.0],
+            coupled_parameters, coupled_initial,
+        )
+        coupled_hubble = scale * coupled_background["H_GeV"]
+        time_shift = coupled_data["time_shift_GeVinv"]
+        theta_prime = scale * coupled_background["Theta_dot_GeV2"]
+        clock_velocity = -1j * wavenumber * coupled_data["initial_perturbations"]["delta_Theta_GeV"] / theta_prime
+        self.assertAlmostEqual(clock_velocity, 1j * wavenumber * time_shift)
+        clock_divergence = clock_interaction_current_divergence_perturbation(
+            wavenumber, coupled_parameters.h_GeV_inv, coupled_initial.N_GeV,
+            theta_prime, coupled_background["rho_plus_pressure_matter_uncoupled_GeV4"],
+            0.0, clock_velocity,
+        )
+        _, frozen_theta_second = clock_field_perturbation_rhs(
+            coupled_data["initial_perturbations"]["delta_Theta_GeV"], 0.0,
+            wavenumber, 0.0, scale, theta_prime, 0.0, coupled_parameters.Z_theta,
+            0.0, 0.0, 0.0, clock_divergence,
+        )
+        np.testing.assert_allclose(
+            frozen_theta_second,
+            -wavenumber**2 * coupled_data["clock_gradient_coefficient"]
+            * coupled_data["initial_perturbations"]["delta_Theta_GeV"], rtol=1e-13, atol=1e-20,
+        )
+        coupled_phi = coupled_result["metric_history"]["phi"][0]
+        photon_adiabatic_stress = photon_action_stress_perturbation_moments(
+            photon_state["comoving_momenta_GeV"], photon_state["comoving_quadrature_weights_GeV"],
+            scale, coupled_initial.N_GeV, coupled_data["initial_perturbations"]["delta_N_GeV"],
+            coupled_phi, clock_velocity, coupled_data["photon_phase_space"]["intensity_multipoles"],
+            photon_distribution, coupled_parameters,
+        )["total_stress_moments"]
+        photon_curvature = -coupled_phi + photon_adiabatic_stress["delta_rho_GeV4"] / (
+            4.0 * coupled_background["rho_gamma_GeV4"]
+        )
+        self.assertLess(abs(photon_curvature / 0.001 - 1.0), 1e-8)
+        tight_coupled = coupled_radiation_adiabatic_initial_conditions(
+            wavenumber, coupled_parameters, coupled_initial, photon_state,
+            neutrino_phase_space=neutrino_states, opacity_per_conformal_time=1001.0 * coupled_hubble,
+            curvature_perturbation=0.001,
+        )
+        tight_clock_velocity = -1j * wavenumber * tight_coupled["initial_perturbations"]["delta_Theta_GeV"] / theta_prime
+        collision_velocity = finite_h_thomson_collision_velocity_projection(
+            tight_coupled["initial_perturbations"]["baryon_velocity_projection"],
+            tight_clock_velocity, coupled_initial.N_GeV, coupled_parameters,
+        )
+        collision_intensity, collision_polarization = standard_thomson_scalar_collision_multipoles(
+            tight_coupled["photon_phase_space"]["intensity_multipoles"],
+            tight_coupled["photon_phase_space"]["polarization_multipoles"],
+            photon_state["comoving_momenta_GeV"], photon_state["distribution_radial_gradient"],
+            0.04, collision_velocity,
+        )
+        np.testing.assert_allclose(collision_intensity, 0.0, atol=1e-14)
+        np.testing.assert_allclose(collision_polarization, 0.0, atol=1e-14)
+        moving_initial = replace(coupled_initial, Ndot_GeV2=np.sqrt(2.0 * radiation_density * 1e-6))
+        moving_data = coupled_radiation_adiabatic_initial_conditions(
+            wavenumber, coupled_parameters, moving_initial, photon_state,
+            neutrino_phase_space=neutrino_states, photon_tight_coupling=False,
+            curvature_perturbation=0.001,
+        )
+        np.testing.assert_allclose(
+            moving_data["initial_perturbations"]["delta_N_GeV"],
+            -scale * moving_initial.Ndot_GeV2 * moving_data["time_shift_GeVinv"], rtol=1e-14,
+        )
+        moving_result = solve_coupled_scalar_mode(
+            wavenumber, coupled_parameters, moving_initial, (0.0, 0.02),
+            moving_data["initial_perturbations"], moving_data["photon_phase_space"],
+            neutrino_phase_space=moving_data["neutrino_phase_space"], max_step=0.01,
+            t_eval=np.array([0.0, 0.02]), return_metric_history=True,
+        )
+        self.assertTrue(moving_result["solution"].success)
+        self.assertLess(abs(moving_result["metric_history"]["phi"][0] / moving_data["phi_leading"] - 1.0), 1e-5)
+        speed_rate = photon_speed_log_derivative(coupled_initial.N_GeV, coupled_parameters) * scale * moving_initial.Ndot_GeV2
+        moving_photon_stress = photon_action_stress_perturbation_moments(
+            photon_state["comoving_momenta_GeV"], photon_state["comoving_quadrature_weights_GeV"],
+            scale, moving_initial.N_GeV, moving_data["initial_perturbations"]["delta_N_GeV"],
+            moving_result["metric_history"]["phi"][0], 0.0,
+            moving_data["photon_phase_space"]["intensity_multipoles"], photon_distribution, coupled_parameters,
+        )["total_stress_moments"]
+        moving_background = background_quantities(
+            0.0, [moving_initial.N_GeV, moving_initial.Ndot_GeV2, 0.0, 0.0],
+            coupled_parameters, moving_initial,
+        )
+        moving_hubble = scale * moving_background["H_GeV"]
+        moving_photon_curvature = -moving_result["metric_history"]["phi"][0] - (
+            moving_hubble * moving_photon_stress["delta_rho_GeV4"]
+            / ((-4.0 * moving_hubble + speed_rate) * moving_background["rho_gamma_GeV4"])
+        )
+        self.assertLess(abs(moving_photon_curvature / 0.001 - 1.0), 1e-8)
+        tight_data = standard_radiation_adiabatic_initial_conditions(
+            wavenumber, parameters, initial, photon_state, neutrino_phase_space=neutrino_states,
+            opacity_per_conformal_time=1001.0 * hubble,
+        )
+        self.assertEqual(np.count_nonzero(tight_data["photon_phase_space"]["intensity_multipoles"][:, 2:]), 0)
+        with self.assertRaises(ValueError):
+            standard_radiation_adiabatic_initial_conditions(
+                0.1 * hubble, parameters, initial, photon_state, neutrino_phase_space=neutrino_states,
+                photon_tight_coupling=False,
+            )
+        wrong_neutrinos = [dict(state, background_distribution=state["background_distribution"] / 2.0,
+                                distribution_radial_gradient=state["distribution_radial_gradient"] / 2.0)
+                           for state in neutrino_states]
+        with self.assertRaisesRegex(ValueError, "densities must match"):
+            standard_radiation_adiabatic_initial_conditions(
+                wavenumber, parameters, initial, photon_state, neutrino_phase_space=wrong_neutrinos,
+                photon_tight_coupling=False,
+            )
+        for unsupported_parameters in (
+            replace(parameters, h_GeV_inv=0.01),
+            replace(parameters, neutrino_masses_GeV=(0.0, 0.0, 0.1)),
+        ):
+            with self.assertRaises(ValueError):
+                standard_radiation_adiabatic_initial_conditions(
+                    wavenumber, unsupported_parameters, initial, photon_state,
+                    neutrino_phase_space=neutrino_states, photon_tight_coupling=False,
+                )
+        with self.assertRaisesRegex(ValueError, "tight-coupling"):
+            standard_radiation_adiabatic_initial_conditions(
+                wavenumber, parameters, initial, photon_state, neutrino_phase_space=neutrino_states,
+                opacity_per_conformal_time=hubble,
+            )
+
+    def test_solve_coupled_scalar_mode_evolves_closed_history(self):
+        parameters = FLRWParameters(
+            m_phi_GeV=0.0,
+            lambda_N=0.0,
+            g_GeV_inv=0.02,
+            h_GeV_inv=0.01,
+            Mpl_GeV=1.0,
+            neutrino_masses_GeV=(0.29, 0.37, 0.51),
+            N_eff=3.046,
+        )
+        initial = FLRWInitialConditions(
+            N_GeV=0.1,
+            Ndot_GeV2=0.001,
+            rho_m_bare_i_GeV4=0.3,
+            rho_gamma_i_GeV4=0.1,
+            Theta_dot_i_GeV2=0.1,
+            scale_factor_i=np.exp(-0.004),
+        )
+        momenta = np.array([0.1, 0.2, 0.4])
+        photon_phase_space = {
+            "comoving_momenta_GeV": momenta,
+            "comoving_quadrature_weights_GeV": np.array([0.02, 0.03, 0.02]),
+            "background_distribution": np.array([0.8, 0.4, 0.1]),
+            "distribution_radial_gradient": np.array([-0.2, -0.08, -0.02]),
+            "intensity_multipoles": np.array(
+                [
+                    [0.01, 0.002, 0.0, 0.0],
+                    [0.02, -0.001, 0.001, 0.0],
+                    [0.03, 0.0005, -0.002, 0.0],
+                ],
+                dtype=complex,
+            ),
+            "polarization_multipoles": np.zeros((3, 4), dtype=complex),
+        }
+        neutrino_distribution = np.array([0.7, 0.35, 0.12])
+        neutrino_multipoles = np.array(
+            [
+                [0.01, 0.002, -0.001, 0.0002],
+                [0.008, -0.001, 0.0005, -0.0001],
+                [0.004, 0.0003, -0.0002, 0.00005],
+            ],
+            dtype=complex,
+        )
+        neutrino_phase_space = [
+            {
+                "comoving_momenta_GeV": momenta,
+                "comoving_quadrature_weights_GeV": np.array(
+                    [0.02, 0.03, 0.02]
+                ),
+                "background_distribution": neutrino_distribution,
+                "distribution_radial_gradient": np.array(
+                    [-0.2, -0.08, -0.02]
+                ),
+                "distribution_multipoles": neutrino_multipoles.copy(),
+            }
+            for _ in parameters.neutrino_masses_GeV
+        ]
+        neutrino_phase_space.append(
+            {
+                "comoving_momenta_GeV": momenta,
+                "comoving_quadrature_weights_GeV": np.array(
+                    [0.02, 0.03, 0.02]
+                ),
+                "background_distribution": neutrino_distribution,
+                "distribution_radial_gradient": np.array(
+                    [-0.2, -0.08, -0.02]
+                ),
+                "distribution_multipoles": neutrino_multipoles.copy(),
+                "degeneracy": parameters.N_eff
+                - len(parameters.neutrino_masses_GeV),
+            }
+        )
+        initial_perturbations = {
+            "delta_m": 0.01 + 0.0j,
+            "velocity_m": 0.001 + 0.0j,
+            "delta_N_GeV": 0.0j,
+            "delta_N_prime_GeV2": 0.0j,
+            "delta_Theta_GeV": 0.0j,
+            "delta_Theta_prime_GeV2": 0.0j,
+            "baryon_density_contrast": 0.005 + 0.001j,
+            "baryon_velocity_projection": 0.0005 - 0.0002j,
+        }
+
+        result = solve_coupled_scalar_mode(
+            0.2,
+            parameters,
+            initial,
+            (0.0, 0.004),
+            initial_perturbations,
+            photon_phase_space,
+            neutrino_phase_space=neutrino_phase_space,
+            baryon_fraction=0.15,
+            opacity_per_conformal_time=np.array([0.01, 0.02, 0.015]),
+            method="DOP853",
+            max_step=0.001,
+            t_eval=np.array([0.0, 0.002, 0.004]),
+            return_metric_history=True,
+        )
+        solution = result["solution"]
+        self.assertTrue(solution.success, solution.message)
+        self.assertEqual(solution.t.size, 3)
+        np.testing.assert_allclose(
+            result["scale_factor"],
+            initial.scale_factor_i * np.exp(solution.t),
+            rtol=1e-14,
+            atol=0.0,
+        )
+        self.assertTrue(np.all(np.isfinite(solution.y)))
+        callback_samples = []
+
+        def normalized_opacity(log_scale, background):
+            np.testing.assert_allclose(
+                background["scale_factor"], initial.scale_factor_i * np.exp(log_scale),
+                rtol=1e-14, atol=0.0,
+            )
+            np.testing.assert_allclose(
+                background["rho_m_bare_GeV4"], initial.rho_m_bare_i_GeV4 * np.exp(-3.0 * log_scale),
+                rtol=1e-14, atol=0.0,
+            )
+            callback_samples.append(background["Theta_GeV"])
+            return np.array([0.01, 0.02, 0.015])
+
+        normalized = solve_coupled_scalar_mode(
+            0.2, parameters, initial, (0.0, 0.004), initial_perturbations, photon_phase_space,
+            neutrino_phase_space=neutrino_phase_space, baryon_fraction=0.15,
+            opacity_per_conformal_time=normalized_opacity,
+            method="DOP853", max_step=0.001, t_eval=solution.t,
+            return_metric_history=True, normalize_state=True, return_local_mode_history=True,
+        )
+        self.assertTrue(normalized["solution"].success)
+        self.assertEqual(normalized["state_layout"], result["state_layout"])
+        self.assertTrue(normalized["state_normalized"])
+        self.assertFalse(result["state_normalized"])
+        self.assertTrue(callback_samples)
+        self.assertTrue(np.all(normalized["normalization_scales"] > 0.0))
+        np.testing.assert_allclose(normalized["solution"].y, solution.y, rtol=1e-7, atol=1e-11)
+        amplitude_normalized = solve_coupled_scalar_mode(
+            0.2, parameters, initial, (0.0, 0.004), initial_perturbations, photon_phase_space,
+            neutrino_phase_space=neutrino_phase_space, baryon_fraction=0.15,
+            opacity_per_conformal_time=normalized_opacity,
+            method="DOP853", max_step=0.001, t_eval=solution.t,
+            return_metric_history=True, normalize_state=True,
+            perturbation_amplitude_scale=1e-5,
+        )
+        self.assertTrue(amplitude_normalized["solution"].success)
+        np.testing.assert_allclose(
+            amplitude_normalized["solution"].y, solution.y, rtol=1e-7, atol=1e-11
+        )
+        for name, (start, stop, _shape) in result["state_layout"].items():
+            factor = 1.0 if name == "background" or "free_streaming_distance" in name else 1e-5
+            np.testing.assert_allclose(
+                amplitude_normalized["normalization_scales"][start:stop],
+                factor * normalized["normalization_scales"][start:stop],
+                rtol=1e-14, atol=0.0,
+            )
+        for key in ("phi", "psi", "phi_prime_GeV", "psi_prime_GeV"):
+            np.testing.assert_allclose(
+                amplitude_normalized["metric_history"][key],
+                result["metric_history"][key], rtol=1e-7, atol=1e-11,
+            )
+        amplitude = 1e-5
+        small_perturbations = {
+            key: amplitude * value for key, value in initial_perturbations.items()
+        }
+        small_photons = dict(
+            photon_phase_space,
+            intensity_multipoles=amplitude * photon_phase_space["intensity_multipoles"],
+            polarization_multipoles=amplitude * photon_phase_space["polarization_multipoles"],
+        )
+        small_neutrinos = [
+            dict(template, distribution_multipoles=amplitude * template["distribution_multipoles"])
+            for template in neutrino_phase_space
+        ]
+        small_mode = solve_coupled_scalar_mode(
+            0.2, parameters, initial, (0.0, 0.004), small_perturbations, small_photons,
+            neutrino_phase_space=small_neutrinos, baryon_fraction=0.15,
+            opacity_per_conformal_time=normalized_opacity,
+            method="DOP853", max_step=0.001, t_eval=solution.t,
+            return_metric_history=True, normalize_state=True,
+            perturbation_amplitude_scale=amplitude,
+        )
+        self.assertTrue(small_mode["solution"].success)
+        for name, (start, stop, _shape) in result["state_layout"].items():
+            factor = 1.0 if name == "background" or "free_streaming_distance" in name else amplitude
+            np.testing.assert_allclose(
+                small_mode["solution"].y[start:stop] / factor,
+                normalized["solution"].y[start:stop], rtol=1e-7, atol=1e-11,
+            )
+        for key in ("phi", "psi", "phi_prime_GeV", "psi_prime_GeV"):
+            np.testing.assert_allclose(
+                small_mode["metric_history"][key] / amplitude,
+                normalized["metric_history"][key], rtol=1e-7, atol=1e-11,
+            )
+        for invalid_scale in (0.0, -1.0, np.nan):
+            with self.subTest(invalid_perturbation_scale=invalid_scale):
+                with self.assertRaises(ValueError):
+                    solve_coupled_scalar_mode(
+                        0.2, parameters, initial, (0.0, 0.004),
+                        initial_perturbations, photon_phase_space,
+                        normalize_state=True,
+                        perturbation_amplitude_scale=invalid_scale,
+                    )
+        with self.assertRaises(ValueError):
+            solve_coupled_scalar_mode(
+                0.2, parameters, initial, (0.0, 0.004),
+                initial_perturbations, photon_phase_space,
+                perturbation_amplitude_scale=1e-5,
+            )
+        modes = normalized["local_mode_history"]
+        indices = modes["dynamic_state_indices"]
+        self.assertEqual(modes["generator_per_log_a"].shape, (solution.t.size, indices.size, indices.size))
+        self.assertFalse(np.any(np.isin(indices, np.arange(*result["state_layout"]["background"][:2]))))
+        for matrix, eigenvalues in zip(modes["generator_per_log_a"], modes["eigenvalues_per_log_a"]):
+            np.testing.assert_allclose(np.sort_complex(np.linalg.eigvals(matrix)),
+                                       np.sort_complex(eigenvalues), rtol=1e-12, atol=1e-12)
+        self.assertTrue(np.all(np.isfinite(modes["growth_rate_per_log_a"])))
+        for key in ("phi", "psi", "phi_prime_GeV", "psi_prime_GeV"):
+            np.testing.assert_allclose(normalized["metric_history"][key],
+                                       result["metric_history"][key], rtol=1e-7, atol=1e-11)
+        for key in ("phi", "psi", "phi_prime_GeV", "psi_prime_GeV"):
+            history = result["metric_history"][key]
+            self.assertEqual(history.shape, solution.t.shape)
+            self.assertTrue(np.all(np.isfinite(history)))
+        for residual in result["metric_constraint_residual_history"].values():
+            np.testing.assert_allclose(residual, 0.0, atol=1e-12)
+
+        layout = result["state_layout"]
+        self.assertIn("neutrino_0_multipoles", layout)
+        self.assertIn("neutrino_2_multipoles", layout)
+        self.assertIn("neutrino_3_multipoles", layout)
+        self.assertIn("baryon_density_contrast", layout)
+        distance_start, distance_stop, distance_shape = layout[
+            "photon_free_streaming_distance_GeVinv"
+        ]
+        photon_distance = solution.y[distance_start:distance_stop, -1].reshape(
+            distance_shape
+        )
+        self.assertTrue(np.all(photon_distance > 0.0))
+        intensity_start, intensity_stop, intensity_shape = layout[
+            "photon_intensity_multipoles"
+        ]
+        evolved_intensity = solution.y[intensity_start:intensity_stop, -1].reshape(
+            intensity_shape
+        )
+        self.assertFalse(
+            np.allclose(
+                evolved_intensity,
+                photon_phase_space["intensity_multipoles"],
+                rtol=0.0,
+                atol=1e-14,
+            )
+        )
+        def initial_perturbations_for_k(wavenumber):
+            amplitude = wavenumber / 0.2
+            return {
+                key: value * amplitude
+                for key, value in initial_perturbations.items()
+            }
+
+        grid_result = solve_coupled_scalar_mode_grid(
+            np.array([0.2, 0.4]),
+            parameters,
+            initial,
+            (0.0, 0.004),
+            initial_perturbations_for_k,
+            photon_phase_space,
+            neutrino_phase_space=neutrino_phase_space,
+            baryon_fraction=0.15,
+            opacity_per_conformal_time=np.array([0.01, 0.02, 0.015]),
+            method="DOP853",
+            max_step=0.001,
+            t_eval=np.array([0.0, 0.002, 0.004]),
+        )
+        self.assertEqual(grid_result["wavenumbers_GeV"].tolist(), [0.2, 0.4])
+        self.assertEqual(len(grid_result["modes"]), 2)
+        np.testing.assert_array_equal(grid_result["modes"][0]["solution"].y, solution.y)
+        self.assertNotIn("metric_history", grid_result["modes"][0])
+        grid_intensity_histories = []
+        for mode_result in grid_result["modes"]:
+            self.assertTrue(
+                mode_result["solution"].success,
+                mode_result["solution"].message,
+            )
+            self.assertEqual(mode_result["solution"].t.size, 3)
+            self.assertEqual(
+                mode_result["state_layout"].keys(),
+                result["state_layout"].keys(),
+            )
+            mode_layout = mode_result["state_layout"][
+                "photon_intensity_multipoles"
+            ]
+            grid_intensity_histories.append(
+                mode_result["solution"].y[
+                    mode_layout[0] : mode_layout[1], -1
+                ]
+            )
+        self.assertFalse(
+            np.allclose(
+                grid_intensity_histories[0],
+                grid_intensity_histories[1],
+                rtol=0.0,
+                atol=1e-14,
+            )
+        )
+        spectra = unlensed_scalar_temperature_cls_from_mode_grid(
+            grid_result,
+            photon_phase_space,
+            ell_max=2,
+            scalar_amplitude=2.1e-9,
+            scalar_spectral_index=0.965,
+            pivot_wavenumber_GeV=0.2,
+        )
+        self.assertEqual(spectra["temperature_transfer"].shape, (2, 3))
+        self.assertEqual(spectra["cl_tt_unlensed"].shape, (3,))
+        self.assertTrue(np.all(np.isfinite(spectra["cl_tt_unlensed"])))
+        self.assertTrue(np.all(spectra["cl_tt_unlensed"] >= 0.0))
+        polarized_spectra = unlensed_scalar_temperature_polarization_cls_from_mode_grid(
+            grid_result,
+            photon_phase_space,
+            ell_max=2,
+            scalar_amplitude=2.1e-9,
+            scalar_spectral_index=0.965,
+            pivot_wavenumber_GeV=0.2,
+        )
+        self.assertEqual(
+            polarized_spectra["e_polarization_transfer"].shape, (2, 3)
+        )
+        for key in ("cl_tt_unlensed", "cl_te_unlensed", "cl_ee_unlensed"):
+            self.assertEqual(polarized_spectra[key].shape, (3,))
+            self.assertTrue(np.all(np.isfinite(polarized_spectra[key])))
+        self.assertTrue(np.all(polarized_spectra["cl_ee_unlensed"] >= 0.0))
+
+    def test_scalar_polarization_transfer_uses_spin_two_normalization(self):
+        class ModeSolution:
+            def __init__(self, state):
+                self.y = np.asarray(state, dtype=complex)[:, None]
+
+        mode_grid = {
+            "wavenumbers_GeV": np.array([0.2]),
+            "modes": (
+                {
+                    "solution": ModeSolution(
+                        [0.1, 0.0, 0.4, 0.2, 0.0, 0.0]
+                    ),
+                    "state_layout": {
+                        "photon_intensity_multipoles": (0, 3, (1, 3)),
+                        "photon_polarization_multipoles": (3, 6, (1, 3)),
+                    },
+                },
+            ),
+        }
+        photon_phase_space = {
+            "comoving_momenta_GeV": np.array([1.0]),
+            "comoving_quadrature_weights_GeV": np.array([1.0]),
+            "background_distribution": np.array([1.0]),
+        }
+
+        transfers = scalar_temperature_polarization_transfers_from_mode_grid(
+            mode_grid,
+            photon_phase_space,
+            ell_max=2,
+        )
+
+        brightness_p0 = 0.2 / 4.0
+        expected_e2 = -8.0 * brightness_p0 / (5.0 * np.sqrt(24.0))
+        np.testing.assert_allclose(
+            transfers["e_polarization_transfer"],
+            [[0.0, 0.0, expected_e2]],
+            rtol=0.0,
+            atol=2e-14,
+        )
 
 if __name__ == "__main__":
     unittest.main()

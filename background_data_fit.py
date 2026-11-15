@@ -169,13 +169,15 @@ def _h0_in_gev(h0_km_s_mpc):
     return (h0_km_s_mpc / MPC_KM) * HBAR_GEV_S
 
 
-def _neutrino_parameters(m_phi_GeV=0.0, g_GeV_inv=0.0, h_GeV_inv=0.0):
+def _neutrino_parameters(
+    m_phi_GeV=0.0, g_GeV_inv=0.0, h_GeV_inv=0.0, Z_theta=1.0, lambda_N=0.0
+):
     return FLRWParameters(
         m_phi_GeV=m_phi_GeV,
-        lambda_N=0.0,
+        lambda_N=lambda_N,
         g_GeV_inv=g_GeV_inv,
         h_GeV_inv=h_GeV_inv,
-        Z_theta=1.0,
+        Z_theta=Z_theta,
         Mpl_GeV=MPL_GEV,
         neutrino_masses_GeV=NEUTRINO_MASSES_GEV,
         N_eff=NEUTRINO_N_EFF,
@@ -239,6 +241,9 @@ def scalar_clock_expansion(
     *,
     g_GeV_inv=COUPLING_G_GEV_INV,
     h_GeV_inv=COUPLING_H_GEV_INV,
+    omega_theta0=OMEGA_THETA_DIAGNOSTIC,
+    Z_theta=1.0,
+    lambda_N=0.0,
     return_history=False,
 ):
     """Return E(z), optionally with the sampled scalar-clock history."""
@@ -249,15 +254,27 @@ def scalar_clock_expansion(
         or np.any(~np.isfinite(redshift_grid))
         or np.any(np.diff(redshift_grid) <= 0.0)
         or redshift_grid[0] != 0.0
+        or not np.isfinite(mass_ratio)
         or mass_ratio <= 0.0
+        or not np.isfinite(omega_theta0)
+        or omega_theta0 <= 0.0
+        or not np.isfinite(Z_theta)
+        or Z_theta <= 0.0
+        or not np.isfinite(lambda_N)
+        or lambda_N < 0.0
     ):
-        raise ValueError("Require an increasing redshift grid from zero and m/H0 > 0.")
+        raise ValueError(
+            "Require an increasing redshift grid from zero, positive m/H0, "
+            "positive Omega_Theta0 and Z_theta, and nonnegative lambda_N."
+        )
 
     h0_gev = _h0_in_gev(h0_km_s_mpc)
     parameters = _neutrino_parameters(
         m_phi_GeV=mass_ratio * h0_gev,
         g_GeV_inv=g_GeV_inv,
         h_GeV_inv=h_GeV_inv,
+        Z_theta=Z_theta,
+        lambda_N=lambda_N,
     )
     present = _present_densities(h0_km_s_mpc, parameters)
     rho_critical = present["rho_critical_GeV4"]
@@ -265,7 +282,7 @@ def scalar_clock_expansion(
     rho_matter_today = (
         omega_m * rho_critical - neutrinos_today["rho_massive_GeV4"]
     )
-    rho_theta_today = OMEGA_THETA_DIAGNOSTIC * rho_critical
+    rho_theta_today = omega_theta0 * rho_critical
     scalar_energy_target = (
         rho_critical
         - rho_matter_today
@@ -312,7 +329,14 @@ def scalar_clock_expansion(
             raise RuntimeError(f"Scalar background integration failed: {solution.message}")
         return solution
 
-    N_guess = sqrt(2.0 * scalar_energy_target) / parameters.m_phi_GeV
+    if lambda_N > 0.0:
+        mass_squared = parameters.m_phi_GeV**2
+        N_guess = sqrt(
+            4.0 * scalar_energy_target
+            / (mass_squared + sqrt(mass_squared**2 + 4.0 * lambda_N * scalar_energy_target))
+        )
+    else:
+        N_guess = sqrt(2.0 * scalar_energy_target) / parameters.m_phi_GeV
 
     def hubble_residual(N_initial_GeV):
         initial = make_initial(N_initial_GeV)
@@ -322,10 +346,32 @@ def scalar_clock_expansion(
         )
         return today["H_GeV"] / h0_gev - 1.0
 
+    lower = 0.5 * N_guess
+    upper = 1.5 * N_guess
+    lower_residual = hubble_residual(lower)
+    upper_residual = hubble_residual(upper)
+    for _attempt in range(12):
+        if (
+            lower_residual == 0.0
+            or upper_residual == 0.0
+            or np.signbit(lower_residual) != np.signbit(upper_residual)
+        ):
+            break
+        if upper_residual < 0.0:
+            lower, lower_residual = upper, upper_residual
+            upper *= 1.5
+            upper_residual = hubble_residual(upper)
+        else:
+            upper, upper_residual = lower, lower_residual
+            lower *= 0.5
+            lower_residual = hubble_residual(lower)
+    else:
+        raise ValueError("Could not bracket the positive scalar background at the requested H0.")
+
     N_initial = brentq(
         hubble_residual,
-        0.5 * N_guess,
-        1.5 * N_guess,
+        lower,
+        upper,
         xtol=1.0,
         rtol=1e-10,
         maxiter=60,
@@ -366,6 +412,9 @@ def scalar_clock_expansion(
             "pressure_N_GeV4": pressure_N,
             "w_N": pressure_N / rho_N,
             "N_initial_GeV": float(N_initial),
+            "Omega_Theta0": float(omega_theta0),
+            "Z_theta": float(Z_theta),
+            "lambda_N": float(lambda_N),
         }
         return expansion, float(N_initial), history
     return expansion, float(N_initial)
@@ -379,6 +428,9 @@ def scalar_clock_history(
     *,
     g_GeV_inv=0.0,
     h_GeV_inv=0.0,
+    omega_theta0=OMEGA_THETA_DIAGNOSTIC,
+    Z_theta=1.0,
+    lambda_N=0.0,
 ):
     """Return the canonical scalar history on an increasing scale-factor grid."""
     scale_factors = np.asarray(scale_factors, dtype=float)
@@ -405,6 +457,9 @@ def scalar_clock_history(
         mass_ratio,
         g_GeV_inv=g_GeV_inv,
         h_GeV_inv=h_GeV_inv,
+        omega_theta0=omega_theta0,
+        Z_theta=Z_theta,
+        lambda_N=lambda_N,
         return_history=True,
     )
     return history
@@ -416,13 +471,29 @@ class BackgroundLikelihood:
         data,
         h0_pivot_km_s_mpc=H0_PIVOT_KM_S_MPC,
         grid_size=1201,
+        *,
+        g_GeV_inv=COUPLING_G_GEV_INV,
+        h_GeV_inv=COUPLING_H_GEV_INV,
+        omega_theta0=OMEGA_THETA_DIAGNOSTIC,
+        Z_theta=1.0,
+        lambda_N=0.0,
     ):
         if not np.isfinite(h0_pivot_km_s_mpc) or h0_pivot_km_s_mpc <= 0.0:
             raise ValueError("The H0 conversion pivot must be finite and positive.")
         if grid_size < 101:
             raise ValueError("grid_size must be at least 101 points.")
+        sweep_parameters = (g_GeV_inv, h_GeV_inv, omega_theta0, Z_theta, lambda_N)
+        if not all(np.isfinite(value) for value in sweep_parameters):
+            raise ValueError("Fixed scalar-clock parameters must be finite.")
+        if omega_theta0 <= 0.0 or Z_theta <= 0.0 or lambda_N < 0.0:
+            raise ValueError("Omega_Theta0 and Z_theta must be positive; lambda_N must be nonnegative.")
         self.data = data
         self.h0_pivot_km_s_mpc = float(h0_pivot_km_s_mpc)
+        self.g_GeV_inv = float(g_GeV_inv)
+        self.h_GeV_inv = float(h_GeV_inv)
+        self.omega_theta0 = float(omega_theta0)
+        self.Z_theta = float(Z_theta)
+        self.lambda_N = float(lambda_N)
         self.redshift_max = float(max(np.max(data.sn_z_hd), np.max(data.bao_z)))
         self.redshift_grid = np.linspace(0.0, self.redshift_max, grid_size)
 
@@ -440,6 +511,11 @@ class BackgroundLikelihood:
                 self.h0_pivot_km_s_mpc,
                 omega_m,
                 10.0**log10_mass_ratio,
+                g_GeV_inv=self.g_GeV_inv,
+                h_GeV_inv=self.h_GeV_inv,
+                omega_theta0=self.omega_theta0,
+                Z_theta=self.Z_theta,
+                lambda_N=self.lambda_N,
             )
             return expansion, N_initial
         raise ValueError(f"Unknown background model: {model}")

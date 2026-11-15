@@ -1,0 +1,58 @@
+{
+  "mode": "exploratory SN+BAO background fit; no CDM; fixed baryon and neutrino densities",
+  "budget": {
+    "Omega_b": 0.045653061224489803,
+    "Omega_nu_massive": 0.001301826690877279,
+    "Omega_cdm": 0.0,
+    "Omega_m": 0.04695488791536708
+  },
+  "H0_km_s_Mpc_assumed": 70.0,
+  "Omega_b_h2_reference": 0.02237,
+  "g_GeV_inv": 0.0,
+  "h_GeV_inv": 1e-40,
+  "Omega_Theta0": 2.128436344e-22,
+  "Z_Theta": 1.0,
+  "neutrino_masses_eV": [
+    0.06,
+    0.0,
+    0.0
+  ],
+  "neff": 3.046,
+  "SN_points": 1590,
+  "BAO_points": 13,
+  "redshift_grid_size": 1201,
+  "mass_ratio_interval": [
+    2.0,
+    10.0
+  ],
+  "mass_grid_points": 9,
+  "best": {
+    "m_phi_over_H0": 3.2996045253277777,
+    "chi2_sn": 2027.3403570933804,
+    "chi2_bao": 1659.5538104704556,
+    "chi2_total": 3686.894167563836,
+    "profiled_sn_intercept": -19.151009065358288,
+    "profiled_c_over_H0_rd": 34.34785158967537,
+    "initial_N_GeV": 5.476724939591424e+18,
+    "at_search_boundary": false,
+    "R_Theta_today": 0.02112303085484514,
+    "clock_dust_speed_squared_today": 0.9788769691451549
+  },
+  "reference_mass": {
+    "m_phi_over_H0": 0.858489,
+    "chi2_sn": 1627.1490248188102,
+    "chi2_bao": 3996.6792254179427,
+    "chi2_total": 5623.828250236753,
+    "profiled_sn_intercept": -19.420842611813214,
+    "profiled_c_over_H0_rd": 22.226850107305637,
+    "initial_N_GeV": 7.995731103092293e+18
+  },
+  "lcdm_saved_chi2_same_data": 1416.183,
+  "limitations": [
+    "Exploratory fit to SN and BAO data already used in the project; not an independent test.",
+    "Omega_b h^2 is an external standard-cosmology reference and H0=70 is assumed.",
+    "The BAO scale c/(H0*r_d) is profiled freely; r_d is not predicted by this fit.",
+    "The present R_Theta is a local clock-dust diagnostic, not global stability.",
+    "No CMB spectra, perturbation growth, or galaxy dynamics are fitted here."
+  ]
+}

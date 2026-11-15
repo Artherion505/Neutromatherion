@@ -1,41 +1,39 @@
-# Neutromatherion: Paper Code
+# Neutromatherion
 
-This repository contains selected source code and tests associated with the Neutromatherion paper. It is a work in progress, not a complete or observationally validated cosmological solver. In particular, the Planck script plots a released reference spectrum; it does not calculate a Neutromatherion CMB prediction.
+Python code, tests, and the [technical report](Neutromatherion_Hipotesis_y_Alcance.pdf) for the Neutromatherion scalar-clock cosmological model.
 
-## Code map
+## Contents
 
-- `flrw_*.py`, `background_data_fit.py`, and `neutromatherion_cmb.py`: background and perturbation calculations.
-- `sparc_analysis.py`: SPARC rotation-curve analysis and figure.
-- `solar_thinshell.py`, `solar_radial_validation.py`, and `plot_scan.py`: solar-screening calculations and figures.
-- `planck_tt_check.py`: Planck TT reference-data check and figure.
-- `test_*.py` and `solartest.py`: automated checks and test helpers.
+- `flrw_*.py`, `background_data_fit.py`, and `neutromatherion_cmb.py`: cosmological background and perturbations.
+- `baryon_only_background.py` and `clock_instability_scan.py`: no-CDM distance profiles and local clock diagnostics.
+- `baryon_only_*_scan.csv` and `baryon_only_*_summary.json`: numerical profiles and their assumptions.
+- `sparc_analysis.py`, `solar_thinshell.py`, `solar_radial_validation.py`, and `plot_scan.py`: galactic and solar analyses.
+- `planck_tt_check.py`: comparison with a released Planck reference spectrum, not a scalar-model CMB prediction.
+- `test_*.py` and `solartest.py`: tests and test helpers.
 
-## Reproduce checks
+## Setup
 
-Use Python 3.10 or compatible. Install dependencies with `python -m pip install -r requirements-paper.txt`.
-
-The core tests do not require external datasets:
+Use Python 3.10 or compatible:
 
 ```powershell
+python -m pip install -r requirements-paper.txt
 python -m unittest -q test_flrw_coupled test_neutromatherion_cmb
 ```
 
-This command passes 119 tests in the reference environment (2026-10-03). The tests check implemented code paths; they do not establish observational validation of the complete framework.
+The distance fits and some tests need external data in `data/`; see [DATA_SOURCES.md](DATA_SOURCES.md). Raw datasets are not included.
 
-The background-fit and solar-profile tests require files listed in `DATA_SOURCES.md`:
+## No-CDM distance profile
+
+With the Pantheon+ and DESI inputs in place, reproduce the fixed-strength quartic mass profile with:
 
 ```powershell
-python -m unittest test_background_data_fit test_solar_thinshell
+python baryon_only_background.py --quartic-strength 1.57226359 --mass-min 0.3 --mass-max 3.3 --mass-grid 9 --grid-size 1201 --output-prefix quartic_reproduction
 ```
 
-The plotting scripts also require their corresponding external input datasets. No raw datasets or generated plots are included in this repository.
+The dimensionless quartic strength is $\lambda_N(M_{\rm Pl}/H_0)^2$. The fit uses the same supernova and BAO data reported in the PDF, profiles the supernova intercept and BAO scale, and does not independently predict $r_d$.
 
-## Citation and credit
+## Citation and licenses
 
-If this framework or its central ideas inform later work, please acknowledge **David López-Fernández** and cite this repository. When a versioned Zenodo record is available, please cite that record and its DOI. `CITATION.cff` provides GitHub's citation metadata.
+Please acknowledge **David López-Fernández** and cite the repository when using this framework. Citation metadata are in `CITATION.cff`.
 
-Si este marco o sus ideas centrales sirven de base para trabajo posterior, se agradece mencionar a **David López-Fernández** y citar este repositorio. Cuando haya una versión publicada en Zenodo, cita ese registro y su DOI.
-
-## Access and licenses
-
-Anyone can inspect, clone, or fork this public repository. Changes to the canonical `main` branch require repository write access. Python source files are provided under the MIT terms in `LICENSE-MIT.txt`; documentation is under CC BY 4.0. External datasets retain their own terms; see `DATA_SOURCES.md` before obtaining or redistributing them.
+Python source is available under the MIT license in `LICENSE-MIT.txt`; documentation is under CC BY 4.0. External datasets retain their own terms.

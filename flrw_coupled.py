@@ -312,6 +312,9 @@ def background_quantities(log_a, state, parameters, initial):
     )
     rho_neutrino = neutrinos["rho_GeV4"]
     pressure_neutrino = neutrinos["pressure_GeV4"]
+    matter_scalar_source = parameters.eta_GeV_inv * rho_m_bare
+    photon_scalar_source = -parameters.h_GeV_inv * rho_gamma_bare
+    neutrino_scalar_source = neutrinos["scalar_source_GeV3"]
     rho_lambda = parameters.rho_lambda_GeV4
     rho_total = rho_N + rho_theta + rho_m + rho_gamma + rho_neutrino + rho_lambda
     if not np.isfinite(rho_total) or rho_total <= 0:
@@ -335,7 +338,12 @@ def background_quantities(log_a, state, parameters, initial):
         "pressure_gamma_bare_GeV4": pressure_gamma_bare,
         "rho_gamma_GeV4": rho_gamma,
         "rho_neutrino_GeV4": rho_neutrino,
-        "scalar_source_neutrino_GeV3": neutrinos["scalar_source_GeV3"],
+        "scalar_source_matter_GeV3": matter_scalar_source,
+        "scalar_source_photon_GeV3": photon_scalar_source,
+        "scalar_source_neutrino_GeV3": neutrino_scalar_source,
+        "scalar_source_total_GeV3": (
+            matter_scalar_source + photon_scalar_source + neutrino_scalar_source
+        ),
         "rho_neutrino_uncoupled_GeV4": neutrinos["rho_uncoupled_GeV4"],
         "pressure_neutrino_uncoupled_GeV4": neutrinos[
             "pressure_uncoupled_GeV4"
@@ -372,11 +380,7 @@ def rhs_log_scale_factor(log_a, state, parameters, initial):
     N_GeV, Ndot_GeV2, _theta_GeV, _time_GeVinv = np.asarray(state, dtype=float)
     background = background_quantities(log_a, state, parameters, initial)
     H_GeV = background["H_GeV"]
-    scalar_source = (
-        parameters.eta_GeV_inv * background["rho_m_bare_GeV4"]
-        - parameters.h_GeV_inv * background["rho_gamma_bare_GeV4"]
-        + background["scalar_source_neutrino_GeV3"]
-    )
+    scalar_source = background["scalar_source_total_GeV3"]
     Nddot_GeV3 = (
         -3.0 * H_GeV * Ndot_GeV2
         - potential_derivative(N_GeV, parameters)

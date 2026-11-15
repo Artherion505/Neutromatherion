@@ -1,15 +1,42 @@
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
+from scipy.linalg import solve_triangular
 
 from background_data_fit import (
     BackgroundLikelihood,
+    MPL_GEV,
+    _h0_in_gev,
     lcdm_expansion,
     load_background_data,
     scalar_clock_history,
     scalar_clock_expansion,
 )
 from flrw_slowroll import solve_slow_roll_history
+
+
+class BaryonOnlyProfileTests(unittest.TestCase):
+    def test_recovers_residuals_with_correlated_measurements(self):
+        from baryon_only_background import profile_distances
+
+        data = SimpleNamespace(
+            sn_cholesky=np.array([[2.0, 0.0], [0.5, 1.5]]),
+            bao_cholesky=np.array([[3.0, 0.0], [1.0, 2.0]]),
+        )
+        likelihood = SimpleNamespace(
+            data=data,
+            residual_parts=lambda model, parameters: (
+                np.array([0.5, -1.0]), np.array([-1.0, 1.0]), -19.0, 1.0
+            ),
+        )
+        result = profile_distances(
+            likelihood, 0.05, 1.0, np.array([2.0, 3.0]), return_residuals=True
+        )
+        np.testing.assert_allclose(result["sn_residual_mag"], [1.0, -1.25])
+        np.testing.assert_allclose(result["bao_residual"], [-60.0 / 17.0, -10.0 / 17.0])
+        self.assertAlmostEqual(result["chi2_sn"], 1.25)
+        self.assertAlmostEqual(result["chi2_bao"], 25.0 / 17.0)
 
 
 class BackgroundDataFitTests(unittest.TestCase):
@@ -73,6 +100,24 @@ class BackgroundDataFitTests(unittest.TestCase):
         residuals = likelihood.residual_vector("lcdm", (0.315, 30.0))
         self.assertEqual(residuals.shape, (1603,))
         self.assertTrue(np.all(np.isfinite(residuals)))
+
+    def test_no_cdm_quartic_profile_matches_report(self):
+        from baryon_only_background import baryon_only_matter_budget, profile_distances
+
+        omega_m = baryon_only_matter_budget(70.0)["Omega_m"]
+        self.assertAlmostEqual(omega_m, 0.04695488791536708, places=10)
+        lambda_N = 1.57226359 * (_h0_in_gev(70.0) / MPL_GEV) ** 2
+        likelihood = BackgroundLikelihood(
+            self.data, h0_pivot_km_s_mpc=70.0, grid_size=1201,
+            g_GeV_inv=0.0, h_GeV_inv=1e-40,
+            omega_theta0=2.128436344e-22, Z_theta=1.0, lambda_N=lambda_N,
+        )
+        bao_data = solve_triangular(
+            self.data.bao_cholesky, self.data.bao_values, lower=True, check_finite=False
+        )
+        result = profile_distances(likelihood, omega_m, 1.3452136950646942, bao_data)
+        self.assertAlmostEqual(result["chi2_sn"], 1901.188638, delta=0.05)
+        self.assertAlmostEqual(result["chi2_bao"], 594.979278, delta=0.05)
 
     def test_scalar_mass_profile_crosses_standard_thresholds(self):
         likelihood = BackgroundLikelihood(self.data, grid_size=301)
