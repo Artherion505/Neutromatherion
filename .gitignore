@@ -1,5 +1,9 @@
 __pycache__/
 *.py[cod]
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex(busy)
 .pytest_cache/
 .venv/
 venv/
@@ -10,3 +14,9 @@ venv/
 /planck_tt_residuals.csv
 /thinshell_cycles.csv
 /thinshell_search.csv
+/sparc_data/
+/sparc_coupled_results.csv
+/sparc_175_coupled_results.csv
+/neutromatherion_multiscale.png
+/neutromatherion_multiscale.pdf
+/neutromatherion_summary.json

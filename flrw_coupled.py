@@ -1,13 +1,4 @@
-"""Homogeneous flat-FLRW branch of the scalar-clock model.
-
-Units are natural (c = hbar = 1), with densities in GeV^4 and H in GeV.
-The matter sector is comoving pressureless dust plus an adiabatic isotropic
-photon gas, with optional collisionless thermal relic neutrinos. Photon
-production and non-adiabatic mode mixing are neglected.
-Relic neutrinos retain a collisionless thermal distribution and use the
-first-order local dispersion relation; their homogeneous scalar backreaction
-is included, while perturbation stress closure remains pending.
-"""
+"""Dimensional FLRW scalar-clock background; densities use GeV^4 and H uses GeV."""
 
 from dataclasses import dataclass
 
@@ -37,6 +28,11 @@ class FLRWParameters:
     neutrino_masses_GeV: tuple = ()
     N_eff: float = 3.046
     T_nu0_GeV: float = T_NU0_GEV
+    lambda_6: float = 0.0
+    well_strength: float = 0.0
+    well_scale_Mpl: float = 1.0
+    chameleon_scale_GeV: float = 0.0
+    chameleon_power: float = 1.0
 
     def __post_init__(self):
         values = (
@@ -49,11 +45,22 @@ class FLRWParameters:
             self.Mpl_GeV,
             self.N_eff,
             self.T_nu0_GeV,
+            self.lambda_6,
+            self.well_strength,
+            self.well_scale_Mpl,
+            self.chameleon_scale_GeV,
+            self.chameleon_power,
         )
         if not all(np.isfinite(value) for value in values):
             raise ValueError("All model parameters must be finite.")
         if self.m_phi_GeV < 0 or self.lambda_N < 0:
             raise ValueError("m_phi and lambda_N must be nonnegative.")
+        if self.lambda_6 < 0 or self.well_strength < 0:
+            raise ValueError("lambda_6 and well_strength must be nonnegative.")
+        if self.well_scale_Mpl <= 0:
+            raise ValueError("well_scale_Mpl must be positive.")
+        if self.chameleon_scale_GeV < 0 or self.chameleon_power <= 0:
+            raise ValueError("The chameleon scale must be nonnegative and its power positive.")
         if self.Z_theta <= 0 or self.Mpl_GeV <= 0:
             raise ValueError("Z_theta and Mpl must be positive.")
         if self.N_eff <= 0 or self.T_nu0_GeV <= 0:
@@ -107,17 +114,49 @@ class FLRWInitialConditions:
             raise ValueError("The initial physical scale factor must be positive.")
 
 
+def _chameleon_terms(N_GeV, parameters):
+    if parameters.chameleon_scale_GeV == 0.0:
+        return 0.0, 0.0, 0.0
+    field = np.asarray(N_GeV, dtype=float)
+    if np.any(~np.isfinite(field)) or np.any(field <= 0.0):
+        raise ValueError("The chameleon potential requires a positive finite field.")
+    power = parameters.chameleon_power
+    value = parameters.chameleon_scale_GeV**4 * (parameters.chameleon_scale_GeV / field)**power
+    if np.any(~np.isfinite(value)):
+        raise ValueError("The chameleon potential must remain finite.")
+    return value, -power * value / field, power * (power + 1.0) * value / field**2
+
+
 def potential(N_GeV, parameters):
+    well_position = N_GeV / (parameters.well_scale_Mpl * parameters.Mpl_GeV)
     return (
         0.5 * parameters.m_phi_GeV**2 * N_GeV**2
+        * (1.0 + parameters.well_strength * (1.0 - well_position)**2)
         + 0.25 * parameters.lambda_N * N_GeV**4
+        + parameters.lambda_6 * N_GeV**6 / (6.0 * parameters.Mpl_GeV**2)
+        + _chameleon_terms(N_GeV, parameters)[0]
     )
 
 
 def potential_derivative(N_GeV, parameters):
+    well_position = N_GeV / (parameters.well_scale_Mpl * parameters.Mpl_GeV)
     return (
         parameters.m_phi_GeV**2 * N_GeV
+        * (1.0 + parameters.well_strength * (1.0 - well_position) * (1.0 - 2.0 * well_position))
         + parameters.lambda_N * N_GeV**3
+        + parameters.lambda_6 * N_GeV**5 / parameters.Mpl_GeV**2
+        + _chameleon_terms(N_GeV, parameters)[1]
+    )
+
+
+def potential_second_derivative(N_GeV, parameters):
+    well_position = N_GeV / (parameters.well_scale_Mpl * parameters.Mpl_GeV)
+    return (
+        parameters.m_phi_GeV**2
+        * (1.0 + parameters.well_strength * (1.0 - 6.0 * well_position + 6.0 * well_position**2))
+        + 3.0 * parameters.lambda_N * N_GeV**2
+        + 5.0 * parameters.lambda_6 * N_GeV**4 / parameters.Mpl_GeV**2
+        + _chameleon_terms(N_GeV, parameters)[2]
     )
 
 
@@ -341,9 +380,7 @@ def background_quantities(log_a, state, parameters, initial):
         "scalar_source_matter_GeV3": matter_scalar_source,
         "scalar_source_photon_GeV3": photon_scalar_source,
         "scalar_source_neutrino_GeV3": neutrino_scalar_source,
-        "scalar_source_total_GeV3": (
-            matter_scalar_source + photon_scalar_source + neutrino_scalar_source
-        ),
+        "scalar_source_total_GeV3": matter_scalar_source + photon_scalar_source + neutrino_scalar_source,
         "rho_neutrino_uncoupled_GeV4": neutrinos["rho_uncoupled_GeV4"],
         "pressure_neutrino_uncoupled_GeV4": neutrinos[
             "pressure_uncoupled_GeV4"
