@@ -5,6 +5,7 @@ Python code, tests, and the [technical report](Neutromatherion_Hipotesis_y_Alcan
 ## Contents
 
 - `flrw_*.py`, `background_data_fit.py`, and `neutromatherion_cmb.py`: cosmological background and perturbations.
+- `cmb_source_projection.py`: line-of-sight projection with source interpolation before Bessel kernels.
 - `baryon_only_background.py` and `clock_instability_scan.py`: no-CDM distance profiles and local clock diagnostics.
 - `baryon_only_*_scan.csv` and `baryon_only_*_summary.json`: numerical profiles and their assumptions.
 - `sparc_analysis.py`, `solar_thinshell.py`, `solar_radial_validation.py`, and `plot_scan.py`: galactic and solar analyses.
