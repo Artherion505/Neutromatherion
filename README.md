@@ -3,6 +3,8 @@
 Independent observational-validation report for Neutromatherion by
 David López Fernández.
 
+Contact: david.polvo.estelar@gmail.com
+
 ## Publication artifact
 
 - `Neutromatherion_vs_LCDM.pdf` — final English report for Zenodo.
