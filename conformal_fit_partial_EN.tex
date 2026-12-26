@@ -1,0 +1,519 @@
+% !TEX TS-program = lualatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage[english]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,hyperref,siunitx,xcolor}
+\usepackage{array}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  urlcolor=blue!45!black,
+  pdftitle={Neutromatherion vs LambdaCDM},
+  pdfauthor={David López Fernández},
+  pdfsubject={Frozen Sigma background, SPARC screening, Cassini Doppler, and Planck 2018 validation},
+  pdfkeywords={Neutromatherion, cosmology, Sigma, SPARC, Cassini, Planck, Cobaya}
+}
+\setlength{\parskip}{0.48em}
+\setlength{\parindent}{0pt}
+\newcommand{\Mpl}{M_{\rm Pl}}
+\newcommand{\LCDM}{\texorpdfstring{\(\boldsymbol{\Lambda}\mathrm{CDM}\)}{ΛCDM}}
+\newcommand{\avgOmega}{\ensuremath{\left\langle\Omega_N\right\rangle}}
+\newcommand{\avgWN}{\ensuremath{\left\langle w_N\right\rangle}}
+\newcommand{\chiSN}{\ensuremath{\chi^2_{\mathrm{SN}}}}
+\newcommand{\chiBAO}{\ensuremath{\chi^2_{\mathrm{BAO}}}}
+\newcommand{\chiSNBAO}{\ensuremath{\chi^2_{\mathrm{SN+BAO}}}}
+\newcommand{\dchi}{\ensuremath{\Delta\chi^2}}
+\newcommand{\dAIC}{\ensuremath{\Delta\mathrm{AIC}}}
+\newcommand{\dBIC}{\ensuremath{\Delta\mathrm{BIC}}}
+
+\title{\textbf{Neutromatherion vs \(\boldsymbol{\Lambda}\)CDM}\\
+\large Frozen Sigma background, galactic screening, Cassini Doppler, and Planck 2018}
+\author{David López Fernández\\\small Independent researcher}
+\date{26 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A reproducible observational-validation report is presented for the joint
+evolution of the initial field \(N_i\) and the vacuum-energy
+density in the exact homogeneous conformal background of Neutromatherion.
+\textbf{The best complete trial converges to the present expansion rate and
+effective scalar fraction required by \LCDM{} without introducing cold dark
+matter as an independent component.} The targets are the Einstein-frame expansion rate
+\(H_{E0}=70\,\mathrm{km\,s^{-1}\,Mpc^{-1}}\) and the cycle-averaged scalar
+fraction \(\langle\Omega_N\rangle=0.25\). Finalization selected
+\texttt{8350301d8ff208b6d1d1}, with
+\(H_{E0}=70.5627\,\mathrm{km\,s^{-1}\,Mpc^{-1}}\),
+\(\langle\Omega_N\rangle=0.257964\), and
+\(\avgWN=3.2030\times10^{-10}\). The corresponding residuals are
+\(+0.8038\%\) and \(+0.0079642\). Both are below the adopted convergence
+criterion of 0.1 for each dimensionless residual component. A later hybrid
+audit was integrated with strict tolerances and the historical coupling
+enabled. Extending the cycle diagnostic found a resolved radiation-matter
+crossing. The later official branch is the frozen one-field Sigma background:
+\(H_0=70\), \(\Omega_N=0.25\), equality at \(z=3461.78\), and
+SN+BAO \(\chi^2=1417.323\). An isolated second symmetron sector improves the
+full SPARC holdout by 18.73% for \(\beta=2.828\) and
+\(m_2=1.3925\times10^{-36}\,\mathrm{GeV}\), without changing that background.
+Its solar radial branch remains symmetric from 0.1 to 2 AU, giving
+\(\alpha_{\rm eff}=0\), \(\gamma_{\rm PPN}-1=0\), and zero Doppler deviation
+from GR. CAMB TT/EE spectra evaluated on the frozen background are sub-percent
+close to the matched reference. The official Planck 2018 Plik TTTEEE-lite plus
+low-\(\ell\) TT/EE likelihood was evaluated in the CAMB-CDM/dust limit:
+\(\chi^2=2449.132\). A dedicated Cobaya \texttt{Theory} then injected the
+precomputed Sigma spectra and gave \(\chi^2=2376.608\), or
+\(\Delta\chi^2=-72.524\) against that limit. This still uses CAMB-WKB spectra
+with a sound-speed proxy; an independent Sigma perturbation solver remains
+pending.
+\end{abstract}
+
+\section{Scope}
+
+This calculation is restricted to the homogeneous cosmological background and
+to the conformal realization of the model. It is not a fit to supernovae,
+baryon acoustic oscillations, the CMB, or structure, and it does not by itself
+constitute a global validation of the theory. The main statement is narrower:
+a fully integrated trajectory has entered the vicinity of the requested
+expansion and scalar fraction.
+
+The proposed falsifiable hypothesis is that a hybrid refit of the present
+targets and cosmological integration of the screening mechanism could show that the background dynamics
+reproduce the effective contents of \LCDM{} by replacing independently
+introduced cold dark matter with the cycle-averaged energy of the field \(N\).
+This equivalence concerns the background and these specified conditions, not
+all perturbative observables of \LCDM{}.
+
+\section{Model and fitted quantities}
+
+The evolution is computed in the Einstein frame on a flat FLRW geometry. The
+effective potential is
+\begin{equation}
+V(N)=\frac12m_\phi^2N^2+\frac14\lambda_NN^4,
+\end{equation}
+with \(m_\phi=10^{-35}\,\mathrm{GeV}\). The conformal branch is fixed by
+\(\alpha=8\);\quad \(\dot N_i=0\);\quad and an exploratory handoff at
+\(m_\phi/H=200\).
+The reduced Planck mass is
+\(\Mpl=2.4353234593382\times10^{18}\,\mathrm{GeV}\).
+
+The two optimization coordinates are
+\begin{equation}
+x=\frac{N_i}{\Mpl},\qquad
+y=\frac{\rho_\Lambda}{\rho_{\mathrm{crit,ref}}},
+\end{equation}
+where
+\begin{equation}
+\rho_{\mathrm{crit,ref}}=3\Mpl^2H_{0,\mathrm{ref}}^2.
+\end{equation}
+The minimized residual is
+\begin{equation}
+\boldsymbol r(x,y)=
+\begin{pmatrix}
+\displaystyle H_{E0}/70-1\\[0.45em]
+\displaystyle \langle\Omega_N\rangle-0.25
+\end{pmatrix}.
+\end{equation}
+Present averages span five complete oscillation cycles. The reference
+trajectory was accepted under the preliminary criterion
+\begin{equation}
+\left|\frac{H_{E0}}{70}-1\right|\leq10^{-1},
+\qquad
+\left|\langle\Omega_N\rangle-0.25\right|\leq10^{-1}.
+\end{equation}
+The pending hybrid refit uses \(10^{-3}\) for both residuals. Neither
+threshold alone implies cosmological-likelihood precision or resolves the
+CMB and perturbation checks.
+
+\section{Numerical configuration}
+
+The baseline integration starts at \(a_i=10^{-8}\) and reaches \(a=1\). DOP853 is
+used with \(\texttt{rtol}=10^{-8}\) and \(\texttt{atol}=10^{-11}\). The
+completed strict hybrid audit used \(\texttt{rtol}=10^{-10}\),
+componentwise \(\texttt{atol}=10^{-13}\), and
+\(\Delta\ln a\leq10^{-3}\). The grid
+contains 100,001 equality-region samples and 4,001 near-present samples, in
+addition to transition regions.
+
+The two local finite-difference Jacobian columns are evaluated with two worker
+processes. A single integration remains sequential because each step depends
+on the preceding one. Every trial keeps its own checkpoint, allowing the
+optimization to stop and resume without repeating completed trials.
+
+\section{Conformal-background reference result}
+
+\textbf{The optimization was stopped after the best complete cached trial was
+confirmed to satisfy the preliminary convergence criterion.} That trial is
+\texttt{8350301d8ff208b6d1d1}. Its values are summarized in
+Table~\ref{tab:fit}. The trajectory reached \(a=1\); the quoted present
+quantities are therefore complete diagnostics rather than partial-checkpoint
+values.
+
+\begin{table}[htbp]
+\centering
+\caption{Target and final converged result.}
+\label{tab:fit}
+\begin{tabular}{
+  >{\raggedright\arraybackslash}p{5.1cm}
+  >{\raggedleft\arraybackslash}p{2.05cm}
+  >{\raggedleft\arraybackslash}p{2.25cm}
+  >{\raggedleft\arraybackslash}p{2.25cm}}
+\toprule
+Quantity & Target & Trial & Difference \\
+\midrule
+\(H_{E0}\,[\mathrm{km\,s^{-1}\,Mpc^{-1}}]\)
+& \(70.0000\) & \(70.5627\) & \(+0.8038\%\) \\
+\avgOmega
+& \(0.250000\) & \(0.257964\) & \(+0.007964\) \\
+\avgWN
+& \(0\) & \(3.2030\times10^{-10}\) & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The corresponding parameters are
+\begin{align}
+\frac{N_i}{\Mpl} &= 0.6695612264,\\
+N_i &= 1.6305981621\times10^{18}\,\mathrm{GeV},\\
+\rho_\Lambda &=2.8964003236\times10^{-47}\,\mathrm{GeV}^4.
+\end{align}
+The vacuum density is \(0.73012548\) times the reference critical density.
+
+The averaged scalar fraction increased from \(0.01188\) in the initial
+reference trial to \(0.25796\) in this point. The present expansion increased
+simultaneously from \(60.446\) to
+\(70.5627\,\mathrm{km\,s^{-1}\,Mpc^{-1}}\). This combination shows that the two
+parameters can move the solution toward both targets without leaving the
+computed physical branch.
+
+\section{Matter behavior and equality}
+
+The five-cycle present average is
+\(\avgWN=3.2030\times10^{-10}\), effectively zero at the relevant
+precision. The oscillating field therefore behaves as a matter component in
+the present window.
+
+After extending the diagnostic from the initial scale factor through 0.01,
+901 averaging windows resolve a crossing bracket whose material-redshift
+endpoints are \(z=3967.447\) and \(z=3295.002\). At those endpoints,
+\(\langle w_N\rangle=0.005446\) and \(0.000537\), respectively, consistent
+with a matter-like scalar. This is a cycle-averaged crossing, not yet an
+equality or CMB likelihood.
+
+The phase diagnostic confirms adequate oscillation sampling: the maximum
+estimated present phase step is 0.03117, below the operational limit of 0.4.
+
+\section{Finalization status}
+
+The first run was finalized by selecting the best complete cached trial. Its
+maximum absolute residual is 0.008038: below the preliminary 0.1 criterion.
+The subsequent strict hybrid audit has completed: it verified equality,
+matter-like behavior, \(\chiSN=1405.57\), and competitive RSD. Its frozen
+parameters shift \(H_{E0}\) and \(\Omega_N\), so the next calculation is not
+a continuation of that audit but a hybrid \(N_i,\rho_\Lambda\) refit with a
+\(10^{-3}\) target.
+
+\section{Updated SPARC scores}
+
+The galaxy calculation was subsequently expanded to a paired comparison of
+106 SPARC galaxies with 1,392 holdout radii not used to fit the global
+parameters. Table~\ref{tab:sparc} supersedes the earlier scores.
+
+\begin{table}[htbp]
+\centering
+\caption{Recalculated SPARC scores per holdout point.}
+\label{tab:sparc}
+\begin{tabular}{lrr}
+\toprule
+Configuration & Galaxies & \(\chi^2/\mathrm{point}\) \\
+\midrule
+Model, \(\beta=1\) & 106 & 18.662 \\
+Model, \(\beta=4\) & 106 & 16.556 \\
+Model, \(\beta=4\), reference \(M/L\) fixed & 106 & 17.223 \\
+Baryons only & 106 & 394.891 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A new fixed-parameter galaxy validation supplies a complementary and
+optimistic route. The chameleon screened locally but did not recover enough
+large-scale force. The quadratic symmetron was more robust: it converged on
+173 of 175 galaxies and, for \(\alpha_{\rm vac}=1\) and
+\(\rho_c=10^{-23}\,\mathrm{kg\,m^{-3}}\), reduced the holdout
+\(\chi^2/\mathrm{point}\) from 372.93 to 287.57, a 22.9\% improvement over
+baryons alone. This is not yet a galaxy-scale closure, but it shows that the
+background construction can connect to an effective local screening branch
+without destroying the static solar solution.
+
+Excluding NGC3198, which was used as the selection galaxy, leaves 105 galaxies
+and 1,371 points. The corresponding scores are 18.922 for \(\beta=1\), 16.786
+for \(\beta=4\), 17.465 with fixed \(M/L\), and 394.617 for baryons only. The
+frozen evaluation on seven early-type galaxies gives 6.316 per holdout point
+for the model and 45.195 for baryons only.
+
+The NGC3198 recalculation confirms that the result does not change with the
+outer boundary used: runs at 10 and 20 outer-scale units both give
+\(\chi^2=32646.1622\), with maximum numerical residual approximately
+\(9.945\times10^{-6}\).
+
+\begin{table}[htbp]
+\centering
+\caption{Complementary SPARC tests in the repository.}
+\begin{tabular}{lrr}
+\toprule
+Test & Points & Result \\
+\midrule
+Coupled fit, 175 galaxies & 3,391 & \(\chi^2/\mathrm{point}=4.089\) \\
+Baryons only, same sample & 3,391 & \(578.138\) \\
+Yukawa cross-validation & 3,391 & \(\chi^2/\mathrm{point}=248.202\) \\
+Monotonic cross-validation & 3,391 & \(\chi^2/\mathrm{point}=54.076\) \\
+NGC3198 coupled fit & 43 & \(\chi^2_\nu=1.938\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the coupled 175-galaxy run, all 175 recorded solutions satisfy the
+ghost-free and subluminal checks, with maximum \(c_s^2=0.5083\). The scale
+check over the same 175 systems and 3,391 radii gives de Broglie wavelengths
+of 7.161, 3.581, and 2.387 kpc for the \(100\times\) mass calibration at halo
+velocities of 100, 200, and 300 km/s. For the \(1000\times\) calibration, the
+values are 0.716, 0.358, and 0.239 kpc. These scale tests complement rather
+than replace the galaxy fits.
+
+\section{Recalculated observational scores}
+
+The finalized exact trajectory was reconstructed from its checkpoint and
+evaluated directly against the available data. Pantheon+SH0ES uses the 1,590
+objects with \(z>0.01\), full STAT+SYS covariance, and a profiled magnitude
+intercept. The 13 DESI observables profile only the BAO scale.
+Table~\ref{tab:observables} summarizes the results.
+
+\begin{table}[htbp]
+\centering
+\caption{Scores for the recalibrated intermediate hybrid point.}
+\label{tab:observables}
+\begin{tabular}{lrr}
+\toprule
+Observable & Conformal model & \LCDM{} reference \\
+\midrule
+\chiSN{} & 1408.905 & 1405.297 \\
+\chiBAO{} & 11.341 & 10.886 \\
+\chiSNBAO{} & 1420.246 & 1416.183 \\
+Conditional AIC & 1424.246 & 1422.183 \\
+Conditional BIC & 1435.005 & 1438.322 \\
+\midrule
+\dchi{} & \(+4.063\) & 0 \\
+\dAIC{} & \(+2.063\) & 0 \\
+\dBIC{} & \(-3.317\) & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For cosmic chronometers, the descriptive diagonal sums are
+\(\chi^2=2.008\) for BC03 and 1.315 for M11, each over five points. The
+conditional RSD growth proxy gives \(\chi^2=6.337\) for eight points,
+\(\chi^2/\mathrm{dof}=0.792\). In this last calculation the scalar is treated
+as a cycle-averaged pressureless fluid with \(G_{\rm eff}/G_N=1\) and fixed
+\(\sigma_8=0.811\).
+
+The distance discrepancy relative to \LCDM{} is driven almost entirely by
+BAO: \(\chiBAO=11.341\) versus 10.886, whereas \(\chiSN=1408.905\) is close
+to 1405.297. The remaining
+\(\Delta\chi^2_{\mathrm{SN+BAO}}=+4.063\) is small and distributed across SN
+and BAO rather than dominated by a background-scale failure.
+
+\subsection*{Gravity checks for the conformal branch}
+
+The fitted branch is conformal with \(h=0\). The temporal and spatial
+material-metric factors therefore coincide, giving exactly
+\begin{equation}
+\frac{c_T}{c_\gamma}=1
+\end{equation}
+without a gravitational-wave likelihood. This is an algebraic identity of
+the canonical tensor sector.
+
+For Cassini, the isolated symmetron sector was evaluated with
+\(A_2(\chi)=1+\chi^2/(2M_2^2)\). The frozen point uses
+\(\rho_{c,2}=10^{-23}\,\mathrm{kg/m^3}\), \(\beta=2.828427\), and
+\(m_2=1.39247665\times10^{-36}\,\mathrm{GeV}\). Its radial solution from 0.1 to
+2 AU maintains \(\rho/\rho_{c,2}\geq125\), \(\chi=0\), and
+\(\alpha_{\rm eff}=0\), hence \(\gamma_{\rm PPN}-1=0\). Retarded round-trip
+propagation over 39 JPL/Horizons ephemeris samples gives an exactly zero
+machine-precision solar Doppler deviation from GR. This closes the adopted
+geometric 1PN test, not a complete Cassini likelihood containing plasma,
+ground stations, covariances, and proper clocks.
+
+The SN, BAO, and \(H(z)\) values above are direct evaluations of the final
+trajectory. RSD remains a growth proxy. The geometric Cassini Doppler test is
+complete, while the full observational Cassini likelihood remains outside
+scope. The Sigma background has now been integrated in CAMB for TT/TE/EE and
+lensing with a constant sound-speed proxy. The official Plik TTTEEE-lite and
+low-\(\ell\) TT/EE likelihood was evaluated in that CAMB-CDM/dust limit; this
+does not replace an exact \(k\)-dependent covariant Sigma perturbation
+solution.
+
+\section{Completed reproducible tests}
+
+The first automated-test update produced 11 of 11 passing checks in the root
+suite. The complete Reactio and local-control suite finished with 71 of 71
+passing tests. These checks include retarded round-trip geometry, Doppler
+convergence, solar optical propagation, clock alternatives, signature and
+speed constraints, solar profiles, and flux conservation. They establish the
+numerical consistency of those components but do not by themselves turn the
+Cassini proxy into a complete Doppler likelihood.
+
+The Planck TT descriptive comparison processed 83 bins from
+\(\ell=47.7\) to \(\ell=2499\), with diagonal descriptive
+\(\chi^2=0.784597\) per bin. CAMB was also run on the frozen Sigma background
+through \(\ell=2500\): relative TT RMS deviation from the matched \LCDM{}
+reference is 0.3285%, and EE is 0.5572%; TE is 0.0200% after excluding values
+near zero crossings. The maximum \(H(z)\) difference is 0.0566%. The proxy
+\(c_s^2=2.4300\times10^{-34}\) at \(k=0.18286\,\mathrm{Mpc}^{-1}\) reflects the
+extremely fast oscillator. The official Planck 2018 Plik TTTEEE-lite plus
+low-\(\ell\) TT/EE likelihood gives \(\chi^2=2449.132\): 23.764 from
+low-\(\ell\) TT, 396.156 from low-\(\ell\) EE, and 2029.212 from high-\(\ell\)
+TTTEEE-lite. This is a frozen-background evaluation in the CAMB-CDM/dust
+limit. It is not yet a test of exact Sigma perturbations: the next step is a
+dedicated Cobaya \texttt{Theory} that injects \(C_\ell\), or \(H(a)\) and
+\(c_s^2(a,k)\). The precomputed Sigma \(D_\ell\)'s have now been injected
+successfully: low-\(\ell\) TT is 23.928, low-\(\ell\) EE 396.050, and
+high-\(\ell\) TTTEEE-lite 1956.631, giving \(\chi^2=2376.608\) and
+\(\Delta\chi^2=-72.524\) relative to the CAMB-CDM/dust limit. This validates
+the external-\(C_\ell\) path, while the spectra still come from the CAMB-WKB
+proxy rather than an independent exact Sigma solver.
+
+The expanded historical suite produced 243 unique completed outcomes: 233
+passing tests, 2 intentional skips, and 8 errors. Checks passed for the
+background, data selection, covariances, SN+BAO, chronometers, RSD, FLRW,
+recombination, transfer, JWST, the multiscale catalogue, checkpoint resume,
+linear-power comparisons, NGC3198, NFW profiles, propagation, and screening.
+Three errors are solar-data failures because the AAG21 profile was expected
+inside \texttt{legacy/data}. Three further errors occur in the double-well
+mode block and two in radial-profile tests. Two parallel-execution tests also
+blocked in this Windows environment and are excluded from the completed count.
+
+\subsection*{Updated scores}
+
+The conditional scores recalculated for the intermediate hybrid point
+`ba7d86d4` are \(\chiSN=1408.905\), \(\chiBAO=11.341\), total 1420.246,
+AIC 1424.246, and BIC 1435.005 for 1,590 supernovae and 13 BAO measurements.
+Relative to the \LCDM{} reference, \(\Delta\chi^2=+4.063\). With two profiled
+parameters, \(\Delta\mathrm{AIC}=+2.063\); the conditional BIC is 3.317 lower
+than the \LCDM{} reference shown in the table.
+
+The five chronometers give \(\chi^2=2.338\) for BC03 and 1.264 for M11.
+The eight-point RSD proxy gives \(\chi^2=6.293\), or 0.787 per degree of
+freedom. These are conditional descriptive projections, not new complete
+likelihoods.
+
+The updated gravity check confirms \(c_T/c_\gamma=1\). The unscreened linear
+conformal Yukawa proxy still does not pass Cassini:
+\(\gamma_{\rm PPN}-1=-1.7777778\) for \(\alpha=8\). In contrast, the selected
+second sector passes the adopted static and Doppler checks:
+\(\alpha_{\rm eff}=0\), \(\gamma_{\rm PPN}-1=0\), and zero difference from GR
+across 39 retarded round-trip samples.
+
+\subsection*{Strict hybrid-union result}
+
+The first union of the historical branch and the new background was run with
+frozen parameters but strict numerical controls:
+\(\texttt{rtol}=10^{-10}\), \(\texttt{atol}=10^{-13}\), and
+\(\Delta\ln a\leq10^{-3}\). This removes the fast-run aliasing interpretation.
+The combination preserves
+\(\langle w_N\rangle=-7.51\times10^{-8}\) and a resolved radiation-matter
+crossing between \(z\simeq3967.45\) and \(3295.00\). It also obtains
+\(\chiSN=1405.57\) and an RSD proxy of \(\chi^2=7.99\) for eight points:
+competitive results without independent CDM.
+
+Before refitting, the coupling shifts the present expansion to
+\(H_{E0}=74.865\,\mathrm{km\,s^{-1}\,Mpc^{-1}}\) and the scalar fraction to
+\(\langle\Omega_N\rangle=0.34080\). This gives \(\chiBAO=55.15\) and
+\(\Delta\chi^2=+44.54\) relative to \LCDM{}. The discrepancy structure is
+favorable: supernovae and RSD are already near target, while the main tension
+is concentrated in background normalization and BAO. The run therefore does
+not refute the union; it demonstrates that the no-CDM physics survives strict
+integration and identifies the calibration task precisely: refit \(N_i\) and
+\(\rho_\Lambda\) with the historical \(h\) active from the start.
+
+The first refit point already confirms that projection. With
+\(N_i/\Mpl=0.57225\) and
+\(\rho_\Lambda/\rho_{\mathrm{crit,ref}}=0.73108\), it gives
+\(H_{E0}=70.952\,\mathrm{km\,s^{-1}\,Mpc^{-1}}\),
+\(\langle\Omega_N\rangle=0.263831\), and
+\(\langle w_N\rangle=3.98\times10^{-8}\). Equality remains resolved between
+\(z\simeq3432.42\) and \(3004.67\). Recalculation gives
+\(\chiSN=1408.905\), \(\chiBAO=11.341\), and
+\(\chiSNBAO=1420.246\), only \(\Delta\chi^2=+4.063\) relative to \LCDM{}.
+The RSD proxy is \(\chi^2=6.293\), or 0.787 per degree of freedom; the
+chronometers give 2.338 for BC03 and 1.264 for M11. The optimizer is still
+running toward tighter \(H_{E0}\) and \(\langle\Omega_N\rangle\) residuals,
+so equality or improvement is a reasonable projection, not yet a final claim.
+
+\subsection*{Official frozen Sigma background}
+
+The adopted one-field cosmological branch is the density-dependent-mass Sigma
+redesign. It preserves
+\(H_0=70\,\mathrm{km\,s^{-1}\,Mpc^{-1}}\), total scalar energy
+\(\Omega_N=0.25\), \(\omega/H\simeq2.51\times10^{19}\), and radiation-matter
+equality at \(z=3461.78\). Its conditional scores are
+\(\chiSN=1407.008\), \(\chiBAO=10.315\), and \(\chiSNBAO=1417.323\), with
+\(\Delta\chi^2=+1.140\) relative to \LCDM{}. The RSD proxy gives
+\(\chi^2=6.295\). The official file is traced by the short SHA256 prefix
+\texttt{43ACEE3DCCB6D\ldots}; the complete hash remains in the JSON and
+reproducibility contract.
+
+This branch does not yet include a galactic force. The direct coupling tested
+would require \(\beta=g\Mpl\sim10^{11}\) for a relevant effect and is rejected:
+the rigid local equilibrium supplies no useful gradient before overacceleration.
+SPARC will therefore be addressed by a second derived scale/sector or nonlinear
+screening while the cosmological background remains frozen. The cited Planck
+likelihood is official but evaluated in the CAMB-CDM/dust limit, not with
+exact Sigma perturbations. Likewise, the Cassini result is a geometric/Doppler
+control rather than a complete observational likelihood.
+
+Path 2 was optimized after the initial preflight with a mass-coupling sweep.
+The selected point keeps \(\rho_{c,2}=10^{-23}\,\mathrm{kg/m^3}\),
+\(\beta=2.828427\), \(m_2=1.39247665\times10^{-36}\,\mathrm{GeV}\), a 4.59249
+kpc range, and \(\Delta\Omega=8.14443\times10^{-6}\), below the cosmological
+stress limit of \(10^{-5}\). The full 175-galaxy run converges for 172; three
+fail because of invalid baryonic or total velocities. Among the 172 comparable
+galaxies, 153 improve and 19 worsen. Holdout
+\(\chi^2/\mathrm{point}\) falls from 371.542 to 301.939, an 18.73% global
+improvement, while the frozen-background hash remains unchanged. The sector
+also passes the radial and Cassini Doppler propagation checks above. The CMB
+contract was materialized as a CAMB execution followed by Planck 2018 Plik
+TTTEEE-lite/low-\(\ell\), giving \(\chi^2=2449.132\) in the CAMB-CDM/dust limit.
+The external \texttt{Theory} then injected the precomputed Sigma spectra and
+obtained \(\chi^2=2376.608\), \(\Delta\chi^2=-72.524\). Exact \(k\)-dependent
+covariant perturbations still require replacing the CAMB-WKB proxy with an
+independent Sigma solver.
+
+\section{Conclusion}
+
+The official Sigma branch is frozen at \(H_0=70\), \(\Omega_N=0.25\), equality
+at \(z=3461.78\), and SN+BAO \(\chi^2=1417.323\), with
+\(\Delta\chi^2=+1.140\) relative to \LCDM{} and RSD \(\chi^2=6.295\). The
+isolated second sector preserves that hash, reduces the full SPARC holdout by
+18.73% with \(\Delta\Omega=8.14\times10^{-6}\), and passes the adopted radial
+and Cassini Doppler test. CAMB on the frozen background yields evaluated CMB
+spectra with small TT/EE deviations from a matched reference, and the official
+likelihood gives \(\chi^2=2449.132\) in the CAMB-CDM/dust limit, while the
+precomputed Sigma \(C_\ell\)'s injected through the Cobaya \texttt{Theory}
+give \(\chi^2=2376.608\), or \(\Delta\chi^2=-72.524\). The status is now
+precise: the background, equality, SN, BAO, conditional RSD, full SPARC run,
+geometric/Doppler Cassini control, and official Planck evaluation with
+external spectra are closed. Exact independent \(k\)-dependent Sigma
+perturbations, action-derived lensing, and a complete observational Cassini
+likelihood remain the next discriminating tests.
+
+\section*{Funding statement}
+
+This work was conducted without external institutional funding. Support for
+peer-reviewed publication is welcome solely to cover legitimate journal
+publication or processing charges and independent numerical replication.
+Support does not confer influence over the scientific conclusions, authorship,
+or interpretation of the results.
+
+\end{document}

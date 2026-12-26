@@ -1,0 +1,113 @@
+{
+  "mode": "exact one-field Sigma WKB-background redesign",
+  "parameters": {
+    "mass_over_h0": 10.0,
+    "mu_over_m0": 2.511886431509572e+18,
+    "rho0_kgm3": 1e-33,
+    "scale_over_mpl": 0.4106230719231647,
+    "omega_b0": 0.045653061224489803,
+    "omega_lambda0": 0.7042615570871679,
+    "omega_r0": 8.538168834241607e-05
+  },
+  "present": {
+    "a": 1.0,
+    "z": 0.0,
+    "sigma": 0.9999976201016612,
+    "H_over_H0": 1.0,
+    "oscillation_over_critical0": 0.24999999999999992,
+    "total_pressure_over_critical0": -0.7042327990370947,
+    "bare_scalar_over_critical0": 0.12499999999999996,
+    "interaction_over_critical0": 0.12499999999999996,
+    "scalar_interaction_minimum_over_critical0": -0.0,
+    "mean_N_over_Mpl": -0.0,
+    "amplitude_N_over_Mpl": 4.875802955957268e-20,
+    "omega_over_H": 2.511883442490621e+19,
+    "adiabaticity_estimate": 5.971628876060434e-20,
+    "averaged_interaction_pressure_over_oscillation": 1.1899491694222775e-06,
+    "equilibrium_drift_over_oscillation_velocity": 0.0,
+    "nonquadratic_potential_bound_over_oscillation_energy": 0.0,
+    "fraction_of_cycle_abs_N_below_M": 1.0,
+    "frozen_matter_clock_R_envelope": 0.0
+  },
+  "equality": {
+    "crossing_brackets": [
+      {
+        "scale_left": 0.00028878550721297595,
+        "scale_right": 0.000288798806450287,
+        "redshift_left": 3461.7776499272577,
+        "redshift_right": 3461.6181883896984
+      }
+    ],
+    "status": "crossing_bracketed"
+  },
+  "distance": {
+    "sn_points": 1590,
+    "bao_points": 13,
+    "profiled_magnitude_intercept": -19.362990633453343,
+    "profiled_bao_scale": 29.487560116815565,
+    "chi2_sn": 1407.008086758091,
+    "chi2_bao": 10.31521905596997,
+    "chi2_total": 1417.3233058140609,
+    "parameter_policy": "fixed exact background; SN magnitude intercept and BAO scale profiled only",
+    "parameter_count": 2,
+    "reference_lcdm": {
+      "chi2_sn": 1405.2974566719295,
+      "chi2_bao": 10.885581480222589,
+      "chi2_total": 1416.183038152152
+    },
+    "delta_chi2_vs_lcdm": 1.1402676619088652
+  },
+  "chronometers": {
+    "BC03": {
+      "points": 5,
+      "chi2_diagonal": 2.007344075519276,
+      "residuals": [
+        0.16396894483114957,
+        0.9023632770824622,
+        0.02843993837252106,
+        -0.3183177387772519,
+        1.0315346644240024
+      ]
+    },
+    "M11": {
+      "points": 5,
+      "chi2_diagonal": 1.319693802581478,
+      "residuals": [
+        -0.2898169677148566,
+        0.32114202134350156,
+        -0.5368780077117755,
+        -0.8213655843452653,
+        0.41193241147310733
+      ]
+    }
+  },
+  "rsd": {
+    "points": 8,
+    "omega_matter_effective_today": 0.29565306122448975,
+    "sigma8_fixed": 0.811,
+    "chi2": 6.294527161492103,
+    "chi2_per_dof": 0.7868158951865128,
+    "model": [
+      0.4295689862807216,
+      0.4459825098874397,
+      0.467683765281035,
+      0.4680816726012388,
+      0.4587610949528333,
+      0.44621176992603956,
+      0.39645385085771934,
+      0.37869715764882134
+    ],
+    "residuals": [
+      0.1194361141949384,
+      -0.303568897328002,
+      -0.6514718826436666,
+      0.2653071737168097,
+      -0.34729036700406546,
+      1.3811765255372586,
+      -0.4880565563758064,
+      -1.8511742744706374
+    ],
+    "status": "conditional fluid growth: present cycle-averaged scalar treated as pressureless matter, with G_eff/G_N=1 and fixed sigma8"
+  },
+  "scope": "Fast-oscillator WKB cosmology with exact density-dependent mass and one scalar field. No CMB transfer or Cassini Doppler."
+}

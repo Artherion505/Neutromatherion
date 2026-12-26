@@ -1,0 +1,25 @@
+{
+  "status": "Planck likelihood evaluated at fixed CAMB dust-limit point",
+  "parameters": {
+    "H0": 70.0,
+    "ombh2": 0.02237,
+    "omch2": 0.1225,
+    "ns": 0.9649,
+    "As": 2.0989031673191437e-09,
+    "tau": 0.0544,
+    "A_planck": 1.0
+  },
+  "logA": 3.044,
+  "likelihoods": [
+    "planck_2018_lowl.TT",
+    "planck_2018_lowl.EE",
+    "planck_2018_highl_plik.TTTEEE_lite"
+  ],
+  "chi2_by_component": {
+    "planck_2018_lowl.TT": 23.763835591856775,
+    "planck_2018_lowl.EE": 396.1557505290243,
+    "planck_2018_highl_plik.TTTEEE_lite": 2029.2124020681401
+  },
+  "chi2_total": 2449.1319881890213,
+  "scope": "Official Planck 2018 Plik TTTEEE lite plus low-ell TT/EE evaluated with native CAMB CDM. This is a dust-limit/CAMB proxy for the frozen Sigma background, not an exact k-dependent Sigma theory or wrapper."
+}

@@ -1,0 +1,4532 @@
+{
+  "mode": "second-sector symmetron SPARC pilot",
+  "gate": {
+    "critical_density_kgm3": 1e-23,
+    "critical_density_GeV4": 4.3101305730768794e-44,
+    "mass_scale_GeV": 149093013247908.44,
+    "mu2_GeV": 1.3924766500838265e-36,
+    "quartic": 2.909175971311691e-93,
+    "vacuum_field_GeV": 25816830623.078213,
+    "vacuum_potential_GeV4": 3.2308865055790223e-52,
+    "delta_omega_sector": 8.144428572793136e-06,
+    "alpha_eff_solar": 0.0,
+    "gamma_ppn_minus_one": -0.0,
+    "compton_range_kpc": 4.592487734148841,
+    "solar_screened": true,
+    "galactic_unscreened": true,
+    "checks": {
+      "cassini_alpha": true,
+      "galactic_transition": true,
+      "galactic_range": true,
+      "background_omega": true
+    },
+    "passes_all": true,
+    "official_background_sha256": "43acee3dccb6dae2d0cff7a6941b008854f8bb42db2ed7ed06683ad50c626ec9",
+    "official_h0": 70.0,
+    "official_omega_N": 0.24999999999999992
+  },
+  "results": [
+    {
+      "galaxy": "CamB",
+      "points": 9,
+      "baryons_only": {
+        "upsilon_disk": 0.6189824975352435,
+        "chi2_train": 31.176814267120513,
+        "chi2_holdout": 15.853019794260575,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 337.93453858768066,
+        "chi2_holdout": 381.6311516221243,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.545744811157923e-05,
+          "solver_nodes": 541,
+          "outer_radius_fraction": 20.1231187325713,
+          "mass_times_outer_radius": 0.5229272557392838,
+          "minimum_fraction": 0.3562828293745592,
+          "maximum_fraction": 0.881344481802164,
+          "minimum_density_coupling_transition": 0.9999999989133308,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "D512-2",
+      "points": 4,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 28.20581356198994,
+        "chi2_holdout": 32.29559589814039,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 7.534905754413505,
+        "chi2_holdout": 4.082331554576565,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.63083342230611e-05,
+          "solver_nodes": 531,
+          "outer_radius_fraction": 9.937436692246116,
+          "mass_times_outer_radius": 1.1188890444030486,
+          "minimum_fraction": 0.11867384376261089,
+          "maximum_fraction": 0.7644910221740329,
+          "minimum_density_coupling_transition": 0.9999999990300201,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "D564-8",
+      "points": 6,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 82.97018433472853,
+        "chi2_holdout": 111.05587071089454,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 10.420285520033351,
+        "chi2_holdout": 10.447943259163178,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.141006065484029e-05,
+          "solver_nodes": 539,
+          "outer_radius_fraction": 12.14996173658066,
+          "mass_times_outer_radius": 0.8968640643126263,
+          "minimum_fraction": 0.5634955139066697,
+          "maximum_fraction": 0.897436184544775,
+          "minimum_density_coupling_transition": 0.9999999996635074,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "D631-7",
+      "points": 16,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 737.7961041625786,
+        "chi2_holdout": 773.5248705885741,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 152.32289958401904,
+        "chi2_holdout": 176.87042534366051,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.175348077735155e-05,
+          "solver_nodes": 549,
+          "outer_radius_fraction": 5.760832062768098,
+          "mass_times_outer_radius": 2.1004731669080727,
+          "minimum_fraction": 0.016099298191894356,
+          "maximum_fraction": 0.9209157501131736,
+          "minimum_density_coupling_transition": 0.9999999978989271,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "DDO064",
+      "status": "error",
+      "error": "ValueError: Invalid baryonic circular-speed squared prediction."
+    },
+    {
+      "galaxy": "DDO154",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 30315.97940223584,
+        "chi2_holdout": 36871.45269764322,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2726.706342105189,
+        "chi2_holdout": 4054.6120662581707,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.114568246496447e-05,
+          "solver_nodes": 546,
+          "outer_radius_fraction": 6.782159211368687,
+          "mass_times_outer_radius": 1.7294577396517095,
+          "minimum_fraction": 0.086031303870178,
+          "maximum_fraction": 0.8871088730414901,
+          "minimum_density_coupling_transition": 0.9999999983528756,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "DDO161",
+      "points": 31,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 4912.478633741897,
+        "chi2_holdout": 5701.524911474403,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1722.8605567248237,
+        "chi2_holdout": 1939.721882685973,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.571490642594332e-05,
+          "solver_nodes": 556,
+          "outer_radius_fraction": 3.560238035250758,
+          "mass_times_outer_radius": 3.905886820801242,
+          "minimum_fraction": 0.0008887494425719677,
+          "maximum_fraction": 0.9136434855825218,
+          "minimum_density_coupling_transition": 0.999999998461595,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "DDO168",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 603.4266516949122,
+        "chi2_holdout": 778.6776464101303,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 253.66059733835777,
+        "chi2_holdout": 357.35037655247413,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.94375115765662e-05,
+          "solver_nodes": 530,
+          "outer_radius_fraction": 9.308345274588017,
+          "mass_times_outer_radius": 1.2036091025954463,
+          "minimum_fraction": 0.00938284875507187,
+          "maximum_fraction": 0.6833256974018472,
+          "minimum_density_coupling_transition": 0.9999999947859517,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "DDO170",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1764.2297745218011,
+        "chi2_holdout": 2487.0926400845146,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 663.2596653729596,
+        "chi2_holdout": 921.1672311206357,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.4914883672774735e-05,
+          "solver_nodes": 538,
+          "outer_radius_fraction": 3.776186742198105,
+          "mass_times_outer_radius": 3.602063163835401,
+          "minimum_fraction": 0.0224057308661928,
+          "maximum_fraction": 0.8931998723312621,
+          "minimum_density_coupling_transition": 0.9999999997901434,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "ESO079-G014",
+      "points": 15,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1703.8994878671108,
+        "chi2_holdout": 1186.8180157888692,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1244.5497418518642,
+        "chi2_holdout": 1076.4221818540432,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.127589908448457e-05,
+          "solver_nodes": 514,
+          "outer_radius_fraction": 3.0534122694242725,
+          "mass_times_outer_radius": 4.869942655404392,
+          "minimum_fraction": 2.6120310988831703e-14,
+          "maximum_fraction": 0.5266749760690544,
+          "minimum_density_coupling_transition": 0.9999999865240881,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "ESO116-G012",
+      "points": 15,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1656.756294282694,
+        "chi2_holdout": 1835.2047993123178,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1218.591343454223,
+        "chi2_holdout": 1299.7539225524501,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.380226551333321e-05,
+          "solver_nodes": 521,
+          "outer_radius_fraction": 4.471641230355235,
+          "mass_times_outer_radius": 2.8804819785415297,
+          "minimum_fraction": 2.2334276593493375e-07,
+          "maximum_fraction": 0.714079280548009,
+          "minimum_density_coupling_transition": 0.9999999964779409,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "ESO444-G084",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 228.89261167307654,
+        "chi2_holdout": 1649.8762638583912,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 90.89408013797957,
+        "chi2_holdout": 687.4403735641457,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.899240172979584e-05,
+          "solver_nodes": 539,
+          "outer_radius_fraction": 8.709545615158248,
+          "mass_times_outer_radius": 1.2970933047387823,
+          "minimum_fraction": 0.03720225130730737,
+          "maximum_fraction": 0.9213935962935896,
+          "minimum_density_coupling_transition": 0.9999999939984336,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "ESO563-G021",
+      "points": 30,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1190.871152462232,
+        "chi2_holdout": 1992.9541400136784,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1153.295854038596,
+        "chi2_holdout": 1946.3888335510762,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.947416140403421e-05,
+          "solver_nodes": 572,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 12.38957816530895,
+          "minimum_fraction": 1.5084928685517241e-34,
+          "maximum_fraction": 0.9485823034435307,
+          "minimum_density_coupling_transition": 0.9999999179620679,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F561-1",
+      "points": 6,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2.126304937939413,
+        "chi2_holdout": 2.2779438437523485,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 3.1569674612191916,
+        "chi2_holdout": 32.50991165651094,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.293696409175404e-05,
+          "solver_nodes": 521,
+          "outer_radius_fraction": 4.543517860383295,
+          "mass_times_outer_radius": 2.8220543522019446,
+          "minimum_fraction": 0.00039333363358387416,
+          "maximum_fraction": 0.5188310002627997,
+          "minimum_density_coupling_transition": 0.9999999991631119,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F563-1",
+      "points": 17,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 163.18487156813939,
+        "chi2_holdout": 321.2045428104438,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 118.89479863364137,
+        "chi2_holdout": 244.137321224072,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.663744187437196e-05,
+          "solver_nodes": 540,
+          "outer_radius_fraction": 2.7030041060349568,
+          "mass_times_outer_radius": 5.8719764471282705,
+          "minimum_fraction": 0.0012017165791996434,
+          "maximum_fraction": 0.7788189287492022,
+          "minimum_density_coupling_transition": 0.999999999178413,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F563-V1",
+      "points": 6,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 0.554387604238967,
+        "chi2_holdout": 0.9113812011676112,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 7.492378266330723,
+        "chi2_holdout": 28.230819413212348,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.904103029475368e-05,
+          "solver_nodes": 538,
+          "outer_radius_fraction": 5.349476814650905,
+          "mass_times_outer_radius": 2.2991270964626613,
+          "minimum_fraction": 0.09577000472316496,
+          "maximum_fraction": 0.7312699674869573,
+          "minimum_density_coupling_transition": 0.9999999999239535,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F563-V2",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 85.0421557689934,
+        "chi2_holdout": 100.8213943519169,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 79.2107079252576,
+        "chi2_holdout": 94.76887552133543,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.981983604541039e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 4.269377510153068,
+          "mass_times_outer_radius": 3.0586862388772635,
+          "minimum_fraction": 2.5293192071322155e-05,
+          "maximum_fraction": 0.6038615788734495,
+          "minimum_density_coupling_transition": 0.9999999990819848,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F565-V2",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 140.9859750374237,
+        "chi2_holdout": 135.04534729309074,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 66.74513647966864,
+        "chi2_holdout": 75.92942784058602,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.48752748099308e-05,
+          "solver_nodes": 530,
+          "outer_radius_fraction": 4.889816196738934,
+          "mass_times_outer_radius": 2.5708155589417303,
+          "minimum_fraction": 0.01933759868051334,
+          "maximum_fraction": 0.6604321669700339,
+          "minimum_density_coupling_transition": 0.9999999996510951,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F567-2",
+      "points": 5,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 15.99629449231605,
+        "chi2_holdout": 19.59008180108148,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 14.769979995271163,
+        "chi2_holdout": 16.869462429340164,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.983265226947703e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 4.5693829542547055,
+          "mass_times_outer_radius": 2.8016046829830903,
+          "minimum_fraction": 0.010497646789818788,
+          "maximum_fraction": 0.5971411926504756,
+          "minimum_density_coupling_transition": 0.9999999996984033,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F568-1",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 204.7262844888284,
+        "chi2_holdout": 188.9285372518669,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 203.0863525645368,
+        "chi2_holdout": 182.70511741094603,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.904128201885688e-05,
+          "solver_nodes": 518,
+          "outer_radius_fraction": 3.587330501232247,
+          "mass_times_outer_radius": 3.864987482363533,
+          "minimum_fraction": 2.7847963903011412e-06,
+          "maximum_fraction": 0.5309167410698267,
+          "minimum_density_coupling_transition": 0.9999999965173563,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F568-3",
+      "points": 18,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 177.18502606272804,
+        "chi2_holdout": 178.2120874329708,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 165.2840587231243,
+        "chi2_holdout": 154.48115724800567,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.7343542205886094e-05,
+          "solver_nodes": 526,
+          "outer_radius_fraction": 2.903803255356097,
+          "mass_times_outer_radius": 5.252643607928672,
+          "minimum_fraction": 4.565320880114403e-06,
+          "maximum_fraction": 0.67098339305859,
+          "minimum_density_coupling_transition": 0.9999999988275514,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F568-V1",
+      "points": 15,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 273.05935515496435,
+        "chi2_holdout": 272.4549775719854,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 260.6171389735277,
+        "chi2_holdout": 265.7521663885817,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.633158823571582e-05,
+          "solver_nodes": 625,
+          "outer_radius_fraction": 2.9415985553773467,
+          "mass_times_outer_radius": 5.150395261834398,
+          "minimum_fraction": 1.0594224144244491e-05,
+          "maximum_fraction": 0.8366508807532762,
+          "minimum_density_coupling_transition": 0.9999999943111018,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F571-8",
+      "points": 13,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 917.5976754363901,
+        "chi2_holdout": 794.995691841634,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 785.6809779509085,
+        "chi2_holdout": 650.8132486071313,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.81740276819629e-05,
+          "solver_nodes": 738,
+          "outer_radius_fraction": 3.2013107737172106,
+          "mass_times_outer_radius": 4.542747947902717,
+          "minimum_fraction": 1.4159056290029038e-12,
+          "maximum_fraction": 0.8939332116104182,
+          "minimum_density_coupling_transition": 0.999999863799745,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F571-V1",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 133.16771353765682,
+        "chi2_holdout": 99.18440528690891,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 68.2695831988363,
+        "chi2_holdout": 45.05745284912797,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.154043659149455e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 3.518791944908214,
+          "mass_times_outer_radius": 3.9701572097747855,
+          "minimum_fraction": 0.002284857098738297,
+          "maximum_fraction": 0.8700534984925581,
+          "minimum_density_coupling_transition": 0.9999999992679478,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F574-1",
+      "points": 14,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 524.0013624251739,
+        "chi2_holdout": 594.7779380205285,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 444.0038890409571,
+        "chi2_holdout": 493.7974502626363,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.1394788968353225e-05,
+          "solver_nodes": 521,
+          "outer_radius_fraction": 3.71669702629386,
+          "mass_times_outer_radius": 3.6809404593938404,
+          "minimum_fraction": 7.78697040328935e-06,
+          "maximum_fraction": 0.532276471143054,
+          "minimum_density_coupling_transition": 0.9999999954673242,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F574-2",
+      "points": 5,
+      "baryons_only": {
+        "upsilon_disk": 0.5668199001939725,
+        "chi2_train": 0.022652438845154593,
+        "chi2_holdout": 0.17347558569844101,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 11.17232849600963,
+        "chi2_holdout": 1.3012795690657941,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.615748212999903e-05,
+          "solver_nodes": 532,
+          "outer_radius_fraction": 4.160700141394518,
+          "mass_times_outer_radius": 3.163855966288516,
+          "minimum_fraction": 0.04915582181871485,
+          "maximum_fraction": 0.6433452449974754,
+          "minimum_density_coupling_transition": 0.9999999999513567,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F579-V1",
+      "points": 14,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 132.7360640828431,
+        "chi2_holdout": 124.22718156124331,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 125.53503358193552,
+        "chi2_holdout": 107.01465000007937,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 1.3257668591363105e-05,
+          "solver_nodes": 513,
+          "outer_radius_fraction": 3.2579408002178516,
+          "mass_times_outer_radius": 4.428814076540526,
+          "minimum_fraction": 3.308098192121298e-08,
+          "maximum_fraction": 0.6887563965814542,
+          "minimum_density_coupling_transition": 0.9999999939457078,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F583-1",
+      "points": 25,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 658.3178728829838,
+        "chi2_holdout": 378.6246629136516,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 625.6044563609221,
+        "chi2_holdout": 324.0952147211532,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.010507185019397e-05,
+          "solver_nodes": 629,
+          "outer_radius_fraction": 3.1051895775708873,
+          "mass_times_outer_radius": 4.750166021408242,
+          "minimum_fraction": 0.0012329781066022767,
+          "maximum_fraction": 0.7205439264408405,
+          "minimum_density_coupling_transition": 0.9999999991178141,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "F583-4",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 126.08890093053151,
+        "chi2_holdout": 162.57328527380633,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 51.23747295322149,
+        "chi2_holdout": 68.04017113919397,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.981502268866688e-05,
+          "solver_nodes": 535,
+          "outer_radius_fraction": 5.695525724458522,
+          "mass_times_outer_radius": 2.1296869800778655,
+          "minimum_fraction": 0.000737943734088291,
+          "maximum_fraction": 0.6755393522951672,
+          "minimum_density_coupling_transition": 0.9999999988822443,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "IC2574",
+      "points": 34,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 6700.712605179326,
+        "chi2_holdout": 2820.1716357213836,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 4219.429791293454,
+        "chi2_holdout": 2042.0475453278289,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.268054823155317e-05,
+          "solver_nodes": 558,
+          "outer_radius_fraction": 4.3460784488076865,
+          "mass_times_outer_radius": 2.988573087269761,
+          "minimum_fraction": 0.011048123261487753,
+          "maximum_fraction": 0.6177402486033655,
+          "minimum_density_coupling_transition": 0.9999999996570039,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "IC4202",
+      "points": 32,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1135.175717746877,
+        "chi2_holdout": 1281.1420030660756,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1105.4819545488454,
+        "chi2_holdout": 1151.103091798376,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.229281463731883e-05,
+          "solver_nodes": 533,
+          "outer_radius_fraction": 2.321636391169986,
+          "mass_times_outer_radius": 7.566377610976228,
+          "minimum_fraction": 6.288014784668367e-29,
+          "maximum_fraction": 0.7779133322464016,
+          "minimum_density_coupling_transition": 0.9999999248419408,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "KK98-251",
+      "points": 15,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 140.6247115705876,
+        "chi2_holdout": 121.35133224837392,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 35.093475763249444,
+        "chi2_holdout": 29.76488034520616,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.559991830051056e-05,
+          "solver_nodes": 547,
+          "outer_radius_fraction": 11.936224450895407,
+          "mass_times_outer_radius": 0.9143923522145018,
+          "minimum_fraction": 0.13612920054304373,
+          "maximum_fraction": 0.7625102262684756,
+          "minimum_density_coupling_transition": 0.9999999996028466,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC0024",
+      "points": 29,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1293.8808349082697,
+        "chi2_holdout": 628.1402836284655,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1062.337870989146,
+        "chi2_holdout": 442.4265327903307,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.6573056668204e-05,
+          "solver_nodes": 536,
+          "outer_radius_fraction": 4.037301023185681,
+          "mass_times_outer_radius": 3.292396744235602,
+          "minimum_fraction": 1.4285002210899187e-07,
+          "maximum_fraction": 0.9322391294669857,
+          "minimum_density_coupling_transition": 0.999999974120245,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC0055",
+      "points": 21,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 474.7573645085417,
+        "chi2_holdout": 1196.7358093407315,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 398.8845986341938,
+        "chi2_holdout": 1010.639972476463,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.768106125104479e-05,
+          "solver_nodes": 528,
+          "outer_radius_fraction": 3.535583891207602,
+          "mass_times_outer_radius": 3.9438647779219727,
+          "minimum_fraction": 1.7557149764930554e-05,
+          "maximum_fraction": 0.5787086308017869,
+          "minimum_density_coupling_transition": 0.9999999985359926,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC0100",
+      "points": 21,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 269.0171921990177,
+        "chi2_holdout": 386.3037925273584,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 170.90375662002037,
+        "chi2_holdout": 244.20712721573506,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.511139017318525e-05,
+          "solver_nodes": 537,
+          "outer_radius_fraction": 4.558251822380731,
+          "mass_times_outer_radius": 2.8103688269340275,
+          "minimum_fraction": 1.5529401703182277e-05,
+          "maximum_fraction": 0.7182520620709463,
+          "minimum_density_coupling_transition": 0.9999999975657308,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC0247",
+      "points": 26,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2153.596523711399,
+        "chi2_holdout": 3635.859818011411,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2052.415708804336,
+        "chi2_holdout": 3533.9433902928276,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.077806315949779e-05,
+          "solver_nodes": 533,
+          "outer_radius_fraction": 3.354221632139108,
+          "mass_times_outer_radius": 4.247688434887813,
+          "minimum_fraction": 1.2900980822449352e-05,
+          "maximum_fraction": 0.8200563824114478,
+          "minimum_density_coupling_transition": 0.9999999987460801,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC0289",
+      "points": 28,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1267.179154420722,
+        "chi2_holdout": 1401.9086048036445,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1072.1146525491731,
+        "chi2_holdout": 1171.5321246265405,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.517038103578153e-05,
+          "solver_nodes": 592,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 20.77686392635635,
+          "minimum_fraction": 6.606086418316768e-18,
+          "maximum_fraction": 0.9486814402286309,
+          "minimum_density_coupling_transition": 0.9999999539699674,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC0300",
+      "points": 25,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1822.101122166738,
+        "chi2_holdout": 1191.3824975140951,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1017.0208246036095,
+        "chi2_holdout": 830.2317221302633,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.262030032314621e-05,
+          "solver_nodes": 540,
+          "outer_radius_fraction": 3.900879875534121,
+          "mass_times_outer_radius": 3.447229954035502,
+          "minimum_fraction": 0.000125045695254837,
+          "maximum_fraction": 0.9148887867102812,
+          "minimum_density_coupling_transition": 0.9999999976444263,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC0801",
+      "points": 13,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 217.6526390224534,
+        "chi2_holdout": 540.1102200398603,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 187.40500706117317,
+        "chi2_holdout": 727.3915834908561,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.469468718601886e-05,
+          "solver_nodes": 524,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 17.475703038169808,
+          "minimum_fraction": 2.487131727044556e-35,
+          "maximum_fraction": 0.9347986466771872,
+          "minimum_density_coupling_transition": 0.9999999496183073,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC0891",
+      "points": 18,
+      "baryons_only": {
+        "upsilon_disk": 0.7178518503395792,
+        "chi2_train": 702.331061686977,
+        "chi2_holdout": 671.5939829530292,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.6996734542429411,
+        "chi2_train": 600.9136997684974,
+        "chi2_holdout": 565.0762159152227,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.138657329814933e-05,
+          "solver_nodes": 518,
+          "outer_radius_fraction": 3.0006068107131867,
+          "mass_times_outer_radius": 4.998483433351478,
+          "minimum_fraction": 2.247307707828461e-28,
+          "maximum_fraction": 0.8419775226540255,
+          "minimum_density_coupling_transition": 0.9999998839481471,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC1003",
+      "status": "error",
+      "error": "ValueError: Invalid total circular-speed squared prediction."
+    },
+    {
+      "galaxy": "NGC1090",
+      "points": 24,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1882.5294429493192,
+        "chi2_holdout": 2139.1359377414196,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1616.0571514311046,
+        "chi2_holdout": 1783.7057557738724,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.2983670072343455e-05,
+          "solver_nodes": 833,
+          "outer_radius_fraction": 2.137599951189851,
+          "mass_times_outer_radius": 8.790436382790531,
+          "minimum_fraction": 1.72689043128732e-22,
+          "maximum_fraction": 0.8275916197255708,
+          "minimum_density_coupling_transition": 0.9999999236406644,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC1705",
+      "points": 14,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 500.2867690803422,
+        "chi2_holdout": 568.0209458044422,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 344.86681722629197,
+        "chi2_holdout": 378.1651458406662,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.74538621146482e-05,
+          "solver_nodes": 533,
+          "outer_radius_fraction": 6.705063755217105,
+          "mass_times_outer_radius": 1.7528287901875432,
+          "minimum_fraction": 0.0003639650761015502,
+          "maximum_fraction": 0.8486440001034085,
+          "minimum_density_coupling_transition": 0.9999999379374499,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2366",
+      "points": 26,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 823.7447330627482,
+        "chi2_holdout": 1079.611442267031,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 416.9543056839344,
+        "chi2_holdout": 534.4674591785938,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.58374229847774e-05,
+          "solver_nodes": 561,
+          "outer_radius_fraction": 6.64857797546248,
+          "mass_times_outer_radius": 1.7703570780894187,
+          "minimum_fraction": 0.0034632519333090295,
+          "maximum_fraction": 0.7174619773873395,
+          "minimum_density_coupling_transition": 0.9999999974525944,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2403",
+      "points": 73,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 141403.68649067223,
+        "chi2_holdout": 60268.548644902236,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 116277.68745725087,
+        "chi2_holdout": 55110.982352809995,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.108699526497512e-05,
+          "solver_nodes": 583,
+          "outer_radius_fraction": 2.6401716593820135,
+          "mass_times_outer_radius": 6.0969228085356715,
+          "minimum_fraction": 8.484361413331209e-14,
+          "maximum_fraction": 0.9053233445491797,
+          "minimum_density_coupling_transition": 0.9999999523208312,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2683",
+      "points": 11,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 107.11885389986043,
+        "chi2_holdout": 112.50609801699218,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 104.6641177397563,
+        "chi2_holdout": 91.66350440978536,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.153750828251626e-05,
+          "solver_nodes": 510,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 10.113822119382124,
+          "minimum_fraction": 7.523684584088782e-11,
+          "maximum_fraction": 0.9486801238044159,
+          "minimum_density_coupling_transition": 0.9999999891233143,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2841",
+      "points": 50,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 13433.500179731469,
+        "chi2_holdout": 14091.474832141217,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 13209.036053954986,
+        "chi2_holdout": 13823.88259410066,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.578149023201553e-05,
+          "solver_nodes": 955,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 18.591670701255875,
+          "minimum_fraction": 3.395265293634013e-16,
+          "maximum_fraction": 0.9294800831112008,
+          "minimum_density_coupling_transition": 0.9999999955083239,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2903",
+      "points": 34,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 3863.577801633968,
+        "chi2_holdout": 4024.6531939695537,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 3336.780056585734,
+        "chi2_holdout": 3384.7841416828574,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.873028059725311e-05,
+          "solver_nodes": 551,
+          "outer_radius_fraction": 2.3714095565425737,
+          "mass_times_outer_radius": 7.291767767180179,
+          "minimum_fraction": 6.78358287847216e-30,
+          "maximum_fraction": 0.9485625282109061,
+          "minimum_density_coupling_transition": 0.9999995843588174,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2915",
+      "points": 30,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 820.3457956513104,
+        "chi2_holdout": 777.6651092973582,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 507.0075205385192,
+        "chi2_holdout": 476.3768848598897,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.016778421317846e-05,
+          "solver_nodes": 925,
+          "outer_radius_fraction": 4.40940065052815,
+          "mass_times_outer_radius": 2.9330668422471557,
+          "minimum_fraction": 0.0007317289536714488,
+          "maximum_fraction": 0.8093342601066633,
+          "minimum_density_coupling_transition": 0.9999999710285863,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2955",
+      "points": 24,
+      "baryons_only": {
+        "upsilon_disk": 0.674766837271943,
+        "chi2_train": 132.25158412708632,
+        "chi2_holdout": 91.1377827763331,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.6737267897748679,
+        "chi2_train": 129.4691866349438,
+        "chi2_holdout": 80.7950772916796,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 1.320145534409963e-05,
+          "solver_nodes": 742,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 10.350454006057442,
+          "minimum_fraction": 7.60444805236064e-39,
+          "maximum_fraction": 0.7758008793275731,
+          "minimum_density_coupling_transition": 0.9999998943797666,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2976",
+      "points": 27,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 25.72999124684705,
+        "chi2_holdout": 26.963885986059935,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 16.604633528308984,
+        "chi2_holdout": 17.588197346692557,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.615983028560425e-05,
+          "solver_nodes": 533,
+          "outer_radius_fraction": 16.07946367017737,
+          "mass_times_outer_radius": 0.6631535589542872,
+          "minimum_fraction": 1.6498910297415283e-06,
+          "maximum_fraction": 0.4302333365728871,
+          "minimum_density_coupling_transition": 0.9999999775264782,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC2998",
+      "points": 13,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2138.9805787922714,
+        "chi2_holdout": 1436.1470707168992,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1769.1594398701586,
+        "chi2_holdout": 1204.5469209508226,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 1.2026842670524367e-05,
+          "solver_nodes": 522,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 12.351600208188223,
+          "minimum_fraction": 2.5342491674355892e-30,
+          "maximum_fraction": 0.9296332771610163,
+          "minimum_density_coupling_transition": 0.9999999414248494,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3109",
+      "points": 25,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1785.2074039995227,
+        "chi2_holdout": 1598.6266761963454,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 775.6630879304138,
+        "chi2_holdout": 662.265125634041,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.455360730189715e-05,
+          "solver_nodes": 569,
+          "outer_radius_fraction": 6.307036051364749,
+          "mass_times_outer_radius": 1.884290949451609,
+          "minimum_fraction": 0.0516068086808391,
+          "maximum_fraction": 0.759652325432127,
+          "minimum_density_coupling_transition": 0.9999999996394215,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3198",
+      "points": 43,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 9004.996060138847,
+        "chi2_holdout": 8667.101515504995,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 8070.150595745382,
+        "chi2_holdout": 7750.9447132713785,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.636079287783152e-05,
+          "solver_nodes": 654,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 12.877448845244484,
+          "minimum_fraction": 2.799462104998191e-16,
+          "maximum_fraction": 0.9176464430554255,
+          "minimum_density_coupling_transition": 0.999999937974751,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3521",
+      "points": 41,
+      "baryons_only": {
+        "upsilon_disk": 0.6738845803532744,
+        "chi2_train": 167.46532268201184,
+        "chi2_holdout": 160.14493629445582,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.6660641387911872,
+        "chi2_train": 131.27853546995578,
+        "chi2_holdout": 130.45596102101513,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.929659185754612e-05,
+          "solver_nodes": 542,
+          "outer_radius_fraction": 2.9295593309640715,
+          "mass_times_outer_radius": 5.182530456321169,
+          "minimum_fraction": 3.475194508861666e-27,
+          "maximum_fraction": 0.9095348758769305,
+          "minimum_density_coupling_transition": 0.9999998108831507,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3726",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 117.70751644426772,
+        "chi2_holdout": 69.4516973746581,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 112.30028743527976,
+        "chi2_holdout": 72.64644561712302,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.6579930466451895e-05,
+          "solver_nodes": 512,
+          "outer_radius_fraction": 2.0525947887854437,
+          "mass_times_outer_radius": 9.500332042816485,
+          "minimum_fraction": 3.6669399223050276e-11,
+          "maximum_fraction": 0.9486087067165325,
+          "minimum_density_coupling_transition": 0.9999999966784163,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3741",
+      "points": 21,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1261.4802152162733,
+        "chi2_holdout": 1204.195366419762,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 338.16462605574566,
+        "chi2_holdout": 322.3516792809236,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.737035980224372e-05,
+          "solver_nodes": 726,
+          "outer_radius_fraction": 5.890054647328946,
+          "mass_times_outer_radius": 2.0449669218854676,
+          "minimum_fraction": 0.12211150250849533,
+          "maximum_fraction": 0.8822642356247132,
+          "minimum_density_coupling_transition": 0.9999999938026565,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3769",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 164.88400385194137,
+        "chi2_holdout": 191.55327731052427,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 135.70525419059618,
+        "chi2_holdout": 162.1381320450408,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.3621863930397566e-05,
+          "solver_nodes": 540,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 10.85585297389485,
+          "minimum_fraction": 4.0230400134060995e-08,
+          "maximum_fraction": 0.9456511095831159,
+          "minimum_density_coupling_transition": 0.9999999907665226,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3877",
+      "points": 13,
+      "baryons_only": {
+        "upsilon_disk": 0.7535758666458782,
+        "chi2_train": 57.07033028709621,
+        "chi2_holdout": 34.01106133218531,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.7418803395868383,
+        "chi2_train": 58.45325229054297,
+        "chi2_holdout": 35.4400039710093,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.767412131322353e-05,
+          "solver_nodes": 512,
+          "outer_radius_fraction": 4.015892734035473,
+          "mass_times_outer_radius": 3.315767794771436,
+          "minimum_fraction": 1.7364760025974237e-17,
+          "maximum_fraction": 0.3892172272576291,
+          "minimum_density_coupling_transition": 0.9999999816017923,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3893",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 100.422552156855,
+        "chi2_holdout": 72.65935492497978,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 86.26786022372603,
+        "chi2_holdout": 60.69088984722775,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 1.3867231160852e-05,
+          "solver_nodes": 509,
+          "outer_radius_fraction": 2.7968704740841277,
+          "mass_times_outer_radius": 5.56523140884545,
+          "minimum_fraction": 4.936035562438571e-14,
+          "maximum_fraction": 0.9024760619859209,
+          "minimum_density_coupling_transition": 0.9999999840405394,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3917",
+      "points": 17,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 577.5882660732027,
+        "chi2_holdout": 627.1516420695654,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 442.3072021853055,
+        "chi2_holdout": 463.8013308941736,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 1.9543326756131893e-05,
+          "solver_nodes": 516,
+          "outer_radius_fraction": 3.3035250694012537,
+          "mass_times_outer_radius": 4.341172637031149,
+          "minimum_fraction": 7.198722567723956e-10,
+          "maximum_fraction": 0.8555708589958341,
+          "minimum_density_coupling_transition": 0.9999999978161527,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3949",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.6119608956457633,
+        "chi2_train": 6.930812776406206,
+        "chi2_holdout": 7.295504991445636,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.6096836700747958,
+        "chi2_train": 5.784752312710495,
+        "chi2_holdout": 6.843840621333283,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.894892704495108e-06,
+          "solver_nodes": 506,
+          "outer_radius_fraction": 5.8416382646821265,
+          "mass_times_outer_radius": 2.0654165911043214,
+          "minimum_fraction": 1.1083695660285325e-09,
+          "maximum_fraction": 0.4141209178577917,
+          "minimum_density_coupling_transition": 0.9999999877672366,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3953",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 7.982918964269306,
+        "chi2_holdout": 4.773371797002731,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 4.441945074532003,
+        "chi2_holdout": 2.543530238249538,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.098910735789094e-05,
+          "solver_nodes": 507,
+          "outer_radius_fraction": 3.1830601104147087,
+          "mass_times_outer_radius": 4.580725905023446,
+          "minimum_fraction": 5.996581348181282e-15,
+          "maximum_fraction": 0.6895996102743552,
+          "minimum_density_coupling_transition": 0.9999999952823815,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3972",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 135.43809136697308,
+        "chi2_holdout": 231.76230492174483,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 111.76283422761381,
+        "chi2_holdout": 163.22125531224776,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.050358367717783e-06,
+          "solver_nodes": 509,
+          "outer_radius_fraction": 4.925502583864981,
+          "mass_times_outer_radius": 2.547444508405896,
+          "minimum_fraction": 1.0438778779980572e-08,
+          "maximum_fraction": 0.6267505033227556,
+          "minimum_density_coupling_transition": 0.9999999956269829,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC3992",
+      "points": 9,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 684.906093271356,
+        "chi2_holdout": 441.66742287632474,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 663.0598361003383,
+        "chi2_holdout": 397.90176903173915,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 1.4504334041980177e-05,
+          "solver_nodes": 509,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 13.444196820738458,
+          "minimum_fraction": 5.026508564680379e-10,
+          "maximum_fraction": 0.9486744223847562,
+          "minimum_density_coupling_transition": 0.9999999987915966,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4010",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 113.07829475901264,
+        "chi2_holdout": 169.88917760322346,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 82.61006745818199,
+        "chi2_holdout": 96.7387872364726,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.055408220105679e-06,
+          "solver_nodes": 511,
+          "outer_radius_fraction": 4.269377510153068,
+          "mass_times_outer_radius": 3.0586862388772635,
+          "minimum_fraction": 5.730992505578722e-10,
+          "maximum_fraction": 0.627476456703695,
+          "minimum_density_coupling_transition": 0.999999994456253,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4013",
+      "points": 36,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1442.899925146533,
+        "chi2_holdout": 1471.1351004152764,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1448.6269744578733,
+        "chi2_holdout": 1480.2300606351876,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.992356853888119e-05,
+          "solver_nodes": 546,
+          "outer_radius_fraction": 2.1038498075234644,
+          "mass_times_outer_radius": 9.059203463952619,
+          "minimum_fraction": 7.639622258864358e-05,
+          "maximum_fraction": 0.9486802924820372,
+          "minimum_density_coupling_transition": 0.9999999973805254,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4051",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.698654086398825,
+        "chi2_train": 6.90112151996292,
+        "chi2_holdout": 1.3271507977406096,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.6827023417033127,
+        "chi2_train": 6.693899975334276,
+        "chi2_holdout": 2.067802909284868,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.3792492763338114e-05,
+          "solver_nodes": 506,
+          "outer_radius_fraction": 3.808070757284876,
+          "mass_times_outer_radius": 3.561163825397691,
+          "minimum_fraction": 2.3889335261037113e-11,
+          "maximum_fraction": 0.5319753717028887,
+          "minimum_density_coupling_transition": 0.9999999987128332,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4068",
+      "points": 6,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 25.73252396237935,
+        "chi2_holdout": 20.440264632016685,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.5417018561879366,
+        "chi2_train": 3.8824979291959174,
+        "chi2_holdout": 9.854819511528033,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.311357855750774e-05,
+          "solver_nodes": 530,
+          "outer_radius_fraction": 15.69115130098825,
+          "mass_times_outer_radius": 0.6806818468561627,
+          "minimum_fraction": 0.03657624928991394,
+          "maximum_fraction": 0.5898411517811388,
+          "minimum_density_coupling_transition": 0.9999999974519167,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4085",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.645508002100414,
+        "chi2_train": 30.709962353995756,
+        "chi2_holdout": 23.9720065297974,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.6206606560790985,
+        "chi2_train": 23.81163979154481,
+        "chi2_holdout": 19.756934638684065,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.885113251243925e-06,
+          "solver_nodes": 506,
+          "outer_radius_fraction": 6.521029440532682,
+          "mass_times_outer_radius": 1.811256416527128,
+          "minimum_fraction": 3.825874215490057e-11,
+          "maximum_fraction": 0.5611933596441993,
+          "minimum_density_coupling_transition": 0.9999999755379595,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4088",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.5769530181675699,
+        "chi2_train": 38.77183825755786,
+        "chi2_holdout": 72.38001447917351,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.5503667707132105,
+        "chi2_train": 35.921829155091615,
+        "chi2_holdout": 70.37694228958566,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.4872342367677936e-05,
+          "solver_nodes": 511,
+          "outer_radius_fraction": 2.5935932277142753,
+          "mass_times_outer_radius": 6.275127068871405,
+          "minimum_fraction": 8.342146445908673e-16,
+          "maximum_fraction": 0.9453073061824121,
+          "minimum_density_coupling_transition": 0.999999996335295,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4100",
+      "points": 24,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 556.7570537667633,
+        "chi2_holdout": 632.5482682498606,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 502.47878052791214,
+        "chi2_holdout": 570.6469787090995,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.974567003821689e-05,
+          "solver_nodes": 529,
+          "outer_radius_fraction": 2.5039711129746323,
+          "mass_times_outer_radius": 6.649063877444748,
+          "minimum_fraction": 1.5783561127731613e-10,
+          "maximum_fraction": 0.9485301458176386,
+          "minimum_density_coupling_transition": 0.9999999970910751,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4138",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 35.574081769990144,
+        "chi2_holdout": 19.037766193117214,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 29.567117189247107,
+        "chi2_holdout": 17.778121140479556,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.1717673271639404e-05,
+          "solver_nodes": 506,
+          "outer_radius_fraction": 2.842324140543737,
+          "mass_times_outer_radius": 5.427926486947425,
+          "minimum_fraction": 3.87544099456343e-06,
+          "maximum_fraction": 0.9481323949427579,
+          "minimum_density_coupling_transition": 0.9999999946585951,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4157",
+      "points": 17,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 148.07847083801235,
+        "chi2_holdout": 128.74348444675434,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 153.78293585478394,
+        "chi2_holdout": 134.99382564953237,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.744685254056659e-05,
+          "solver_nodes": 527,
+          "outer_radius_fraction": 2.156041287784621,
+          "mass_times_outer_radius": 8.650210079575526,
+          "minimum_fraction": 3.407172509119322e-19,
+          "maximum_fraction": 0.9486715276583623,
+          "minimum_density_coupling_transition": 0.9999999740080128,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4183",
+      "points": 23,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 567.4315754859451,
+        "chi2_holdout": 534.5099337671334,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 426.515047800727,
+        "chi2_holdout": 396.3219531612589,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.249127311505424e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 2.6284672945434173,
+          "mass_times_outer_radius": 6.1407435282903595,
+          "minimum_fraction": 9.181018219882527e-08,
+          "maximum_fraction": 0.91976368177735,
+          "minimum_density_coupling_transition": 0.999999996989525,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4214",
+      "points": 14,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 210.65940458579172,
+        "chi2_holdout": 239.70329717756997,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 149.00375807945687,
+        "chi2_holdout": 163.00571802467022,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.9086616755253656e-05,
+          "solver_nodes": 526,
+          "outer_radius_fraction": 7.079996897211834,
+          "mass_times_outer_radius": 1.6447376814593115,
+          "minimum_fraction": 1.4096236427920336e-05,
+          "maximum_fraction": 0.8827194743971201,
+          "minimum_density_coupling_transition": 0.999999919631902,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4217",
+      "points": 19,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 389.7921554470758,
+        "chi2_holdout": 382.92538858264004,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 377.4476641277452,
+        "chi2_holdout": 371.8592657249663,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.509385363295907e-05,
+          "solver_nodes": 519,
+          "outer_radius_fraction": 3.047271682494177,
+          "mass_times_outer_radius": 4.884549561989286,
+          "minimum_fraction": 3.199412069931395e-22,
+          "maximum_fraction": 0.9057842088176848,
+          "minimum_density_coupling_transition": 0.9999999362881636,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4389",
+      "points": 6,
+      "baryons_only": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 14.887357469865814,
+        "chi2_holdout": 19.21791978021511,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 12.732208752507953,
+        "chi2_holdout": 7.958108028881092,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.196481272963469e-06,
+          "solver_nodes": 505,
+          "outer_radius_fraction": 7.4342824306959825,
+          "mass_times_outer_radius": 1.554174860632955,
+          "minimum_fraction": 4.611243990463285e-07,
+          "maximum_fraction": 0.5708226529513754,
+          "minimum_density_coupling_transition": 0.9999999910253917,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC4559",
+      "points": 32,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 620.4524814532249,
+        "chi2_holdout": 608.372762296465,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 503.7074941326661,
+        "chi2_holdout": 474.4423486895801,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.3007413110783647e-05,
+          "solver_nodes": 549,
+          "outer_radius_fraction": 2.63235014455425,
+          "mass_times_outer_radius": 6.126136621705464,
+          "minimum_fraction": 1.1023305527818748e-12,
+          "maximum_fraction": 0.7331618901304743,
+          "minimum_density_coupling_transition": 0.9999999858331516,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC5005",
+      "points": 18,
+      "baryons_only": {
+        "upsilon_disk": 0.6076371757386181,
+        "chi2_train": 11.58108640169009,
+        "chi2_holdout": 13.715071577242563,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.6026269265496549,
+        "chi2_train": 10.59111698478003,
+        "chi2_holdout": 12.239236833737484,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.7166951846925454e-05,
+          "solver_nodes": 517,
+          "outer_radius_fraction": 3.984340238125774,
+          "mass_times_outer_radius": 3.350824370575187,
+          "minimum_fraction": 6.446209733361775e-36,
+          "maximum_fraction": 0.5663282225752543,
+          "minimum_density_coupling_transition": 0.9999994522568922,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC5033",
+      "points": 22,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 6614.394796127235,
+        "chi2_holdout": 6227.729700347826,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 5804.2177803707455,
+        "chi2_holdout": 5767.132911657328,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.948867198181934e-05,
+          "solver_nodes": 522,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 13.026439292410426,
+          "minimum_fraction": 2.421206967213023e-27,
+          "maximum_fraction": 0.9486607771633948,
+          "minimum_density_coupling_transition": 0.9999998208294142,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC5055",
+      "points": 28,
+      "baryons_only": {
+        "upsilon_disk": 0.5890925106215489,
+        "chi2_train": 6053.273671625315,
+        "chi2_holdout": 37880.90193801467,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.5864323995445818,
+        "chi2_train": 5711.786122508756,
+        "chi2_holdout": 35985.108691986825,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.410872738143404e-05,
+          "solver_nodes": 532,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 15.947820609389664,
+          "minimum_fraction": 6.299540945273432e-27,
+          "maximum_fraction": 0.9469069049738053,
+          "minimum_density_coupling_transition": 0.9999999057239459,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC5371",
+      "points": 19,
+      "baryons_only": {
+        "upsilon_disk": 0.7392603110401273,
+        "chi2_train": 195.99591718835757,
+        "chi2_holdout": 207.4755549246052,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.7267422626751275,
+        "chi2_train": 231.09431452621223,
+        "chi2_holdout": 219.31792422017682,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.378842074903184e-05,
+          "solver_nodes": 521,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 13.508467209712,
+          "minimum_fraction": 1.0875018432839208e-28,
+          "maximum_fraction": 0.9486775997025019,
+          "minimum_density_coupling_transition": 0.9999999800783594,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC5585",
+      "points": 24,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1796.5136719536563,
+        "chi2_holdout": 3106.24571039112,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 984.1288311293007,
+        "chi2_holdout": 1528.3398451642702,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.97901353620568e-05,
+          "solver_nodes": 530,
+          "outer_radius_fraction": 4.123210084972868,
+          "mass_times_outer_radius": 3.2018339234092457,
+          "minimum_fraction": 8.224100761931928e-08,
+          "maximum_fraction": 0.7512549693640505,
+          "minimum_density_coupling_transition": 0.9999999367546133,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC5907",
+      "points": 19,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 4753.375429292297,
+        "chi2_holdout": 4102.565752974687,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 4073.595579500242,
+        "chi2_holdout": 3896.815191433329,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.06221755407529e-05,
+          "solver_nodes": 671,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 14.70331216835651,
+          "minimum_fraction": 1.1890969347623105e-14,
+          "maximum_fraction": 0.9367822742068699,
+          "minimum_density_coupling_transition": 0.999999997664222,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC5985",
+      "points": 33,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 7054.897784550901,
+        "chi2_holdout": 6821.165262624123,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 6739.655895648246,
+        "chi2_holdout": 6778.607478791187,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 3.4847671844862045e-05,
+          "solver_nodes": 534,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 10.143035932551916,
+          "minimum_fraction": 1.9941168946538544e-18,
+          "maximum_fraction": 0.6103581914403483,
+          "minimum_density_coupling_transition": 0.9999999981803114,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC6015",
+      "points": 44,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 4143.568954325388,
+        "chi2_holdout": 4270.245692307022,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 3625.66081545963,
+        "chi2_holdout": 3810.355476572666,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.342325561438319e-05,
+          "solver_nodes": 545,
+          "outer_radius_fraction": 2.171070220024038,
+          "mass_times_outer_radius": 8.539197589530314,
+          "minimum_fraction": 5.532387779791991e-17,
+          "maximum_fraction": 0.9480436811329819,
+          "minimum_density_coupling_transition": 0.9999999721749443,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC6195",
+      "points": 23,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 168.21011765828402,
+        "chi2_holdout": 76.09778430491156,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 139.75064045824377,
+        "chi2_holdout": 83.0533437902923,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.4799258987567715e-05,
+          "solver_nodes": 523,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 10.642592137755367,
+          "minimum_fraction": 4.45515647452645e-34,
+          "maximum_fraction": 0.8954536657645773,
+          "minimum_density_coupling_transition": 0.9999999523339433,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC6503",
+      "points": 31,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 17368.390102395337,
+        "chi2_holdout": 16301.98702725281,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 12293.79722412834,
+        "chi2_holdout": 11479.347653046509,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.198632616041527e-05,
+          "solver_nodes": 816,
+          "outer_radius_fraction": 2.4566120226086223,
+          "mass_times_outer_radius": 6.86524609490121,
+          "minimum_fraction": 1.097680484929883e-10,
+          "maximum_fraction": 0.9393469697065604,
+          "minimum_density_coupling_transition": 0.9999999605505578,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC6674",
+      "points": 15,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 11499.336394744278,
+        "chi2_holdout": 10199.989768317777,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 11014.030412047186,
+        "chi2_holdout": 9757.293721204313,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.565871059938988e-05,
+          "solver_nodes": 516,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 21.15372211624667,
+          "minimum_fraction": 6.522429693548448e-22,
+          "maximum_fraction": 0.9486754273512511,
+          "minimum_density_coupling_transition": 0.9999999898624542,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC6789",
+      "points": 4,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 41.07738713596852,
+        "chi2_holdout": 26.653088472852165,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 14.884620686789974,
+        "chi2_holdout": 9.262353634986425,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.13110784412058e-05,
+          "solver_nodes": 524,
+          "outer_radius_fraction": 49.21180638211638,
+          "mass_times_outer_radius": 0.20741807350552594,
+          "minimum_fraction": 0.05278392879272934,
+          "maximum_fraction": 0.6411934509540526,
+          "minimum_density_coupling_transition": 0.9999999635139256,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC6946",
+      "points": 58,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 634.6222296537254,
+        "chi2_holdout": 732.9711046300798,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.7946633779817622,
+        "chi2_train": 403.7625696548672,
+        "chi2_holdout": 530.5587204267229,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.891691090126262e-05,
+          "solver_nodes": 582,
+          "outer_radius_fraction": 2.677959928005031,
+          "mass_times_outer_radius": 5.959617886637647,
+          "minimum_fraction": 6.52114088341144e-27,
+          "maximum_fraction": 0.9446635209634311,
+          "minimum_density_coupling_transition": 0.9999994835622716,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC7331",
+      "points": 36,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2036.479053935226,
+        "chi2_holdout": 2070.544295475854,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.7918682333243163,
+        "chi2_train": 1901.1530662317093,
+        "chi2_holdout": 1936.4341692214905,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.285800544303643e-05,
+          "solver_nodes": 570,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 10.607535561951618,
+          "minimum_fraction": 1.087900454630649e-22,
+          "maximum_fraction": 0.9483850195988038,
+          "minimum_density_coupling_transition": 0.9999999732137486,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC7793",
+      "points": 46,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 99.67416128933812,
+        "chi2_holdout": 102.97202413997533,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 67.92752971105632,
+        "chi2_holdout": 63.31887162884022,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.1381051010622295e-05,
+          "solver_nodes": 545,
+          "outer_radius_fraction": 5.349476814650905,
+          "mass_times_outer_radius": 2.2991270964626613,
+          "minimum_fraction": 1.579217536915017e-11,
+          "maximum_fraction": 0.7947016039553338,
+          "minimum_density_coupling_transition": 0.9999998913360719,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "NGC7814",
+      "points": 18,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2542.739226231071,
+        "chi2_holdout": 3051.532778163832,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2167.3293802148205,
+        "chi2_holdout": 2685.49496465507,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.1156143380770524e-05,
+          "solver_nodes": 517,
+          "outer_radius_fraction": 2.7527077588992643,
+          "mass_times_outer_radius": 5.705457712060453,
+          "minimum_fraction": 4.214600465130586e-23,
+          "maximum_fraction": 0.9317489074963394,
+          "minimum_density_coupling_transition": 0.9999997756609141,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "PGC51017",
+      "points": 6,
+      "baryons_only": {
+        "upsilon_disk": 0.6266580826280445,
+        "chi2_train": 6.699194259349269,
+        "chi2_holdout": 0.26085503519293934,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 105.52029455945406,
+        "chi2_holdout": 123.72306312057862,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.170299337242276e-05,
+          "solver_nodes": 538,
+          "outer_radius_fraction": 10.429857446639843,
+          "mass_times_outer_radius": 1.0604614180634635,
+          "minimum_fraction": 0.10116725831648968,
+          "maximum_fraction": 0.7913450590020986,
+          "minimum_density_coupling_transition": 0.9999999963412138,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC00128",
+      "points": 22,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 51556.52618900494,
+        "chi2_holdout": 59542.52363004573,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 41006.99662649018,
+        "chi2_holdout": 46435.20273565425,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.137219503491527e-05,
+          "solver_nodes": 761,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 15.70242457876341,
+          "minimum_fraction": 2.3424954762964235e-06,
+          "maximum_fraction": 0.9486675242966351,
+          "minimum_density_coupling_transition": 0.9999999978248513,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC00191",
+      "points": 9,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2547.038435376766,
+        "chi2_holdout": 3080.6108948325764,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1317.478266022818,
+        "chi2_holdout": 1701.9605262439345,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.854107408863747e-05,
+          "solver_nodes": 523,
+          "outer_radius_fraction": 4.42989804922872,
+          "mass_times_outer_radius": 2.9155385543452805,
+          "minimum_fraction": 5.669245703814651e-05,
+          "maximum_fraction": 0.7223316668637135,
+          "minimum_density_coupling_transition": 0.9999999959399457,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC00634",
+      "points": 4,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 3548.953403639377,
+        "chi2_holdout": 1629.9437538034356,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1528.202220585811,
+        "chi2_holdout": 1291.8686944835697,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.3666246773362024e-05,
+          "solver_nodes": 519,
+          "outer_radius_fraction": 2.900632011732517,
+          "mass_times_outer_radius": 5.2614077518796085,
+          "minimum_fraction": 0.006324628254469965,
+          "maximum_fraction": 0.8915231244512635,
+          "minimum_density_coupling_transition": 0.9999999998042537,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC00731",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1055.7454222278511,
+        "chi2_holdout": 1126.0036138922674,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 839.2371284296865,
+        "chi2_holdout": 852.6938051209344,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.655052910454471e-05,
+          "solver_nodes": 531,
+          "outer_radius_fraction": 4.137523605068985,
+          "mass_times_outer_radius": 3.1872270168243495,
+          "minimum_fraction": 0.011275745662484725,
+          "maximum_fraction": 0.6801343768019574,
+          "minimum_density_coupling_transition": 0.9999999997014524,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC00891",
+      "points": 5,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 3070.444053121494,
+        "chi2_holdout": 4873.757523304854,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 680.1790774602111,
+        "chi2_holdout": 948.1131865956548,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.2441411603325406e-05,
+          "solver_nodes": 533,
+          "outer_radius_fraction": 5.631986810731073,
+          "mass_times_outer_radius": 2.1589007932476574,
+          "minimum_fraction": 0.03853145849839801,
+          "maximum_fraction": 0.8155971156387448,
+          "minimum_density_coupling_transition": 0.9999999995371154,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC01230",
+      "points": 11,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 105.54954113160433,
+        "chi2_holdout": 91.589281273073,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 90.79429291478499,
+        "chi2_holdout": 86.91365656566163,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.17151954374625e-05,
+          "solver_nodes": 662,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 10.674727332242139,
+          "minimum_fraction": 6.925928027292118e-07,
+          "maximum_fraction": 0.9472772817025281,
+          "minimum_density_coupling_transition": 0.9999999966968696,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC01281",
+      "status": "error",
+      "error": "ValueError: Invalid baryonic circular-speed squared prediction."
+    },
+    {
+      "galaxy": "UGC02023",
+      "points": 5,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 5.848510004638327,
+        "chi2_holdout": 1.8440385353552229,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 0.1239206443195363,
+        "chi2_holdout": 0.45968068190285377,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 3.829895074589042e-05,
+          "solver_nodes": 522,
+          "outer_radius_fraction": 10.055656754312865,
+          "mass_times_outer_radius": 1.1042821378181522,
+          "minimum_fraction": 0.00395580530256729,
+          "maximum_fraction": 0.5159735212940117,
+          "minimum_density_coupling_transition": 0.9999999973195832,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC02259",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2077.1617696437943,
+        "chi2_holdout": 2035.8960170797136,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1644.5778203959424,
+        "chi2_holdout": 1434.1803701510278,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.79892888809767e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 5.205206699177227,
+          "mass_times_outer_radius": 2.3780043920211007,
+          "minimum_fraction": 0.0007642374257008211,
+          "maximum_fraction": 0.7466110988654607,
+          "minimum_density_coupling_transition": 0.9999999983236436,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC02455",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 27.725399258285385,
+        "chi2_holdout": 37.435474235545726,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 26.01030935277697,
+        "chi2_holdout": 26.407531664141278,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.393867911912032e-05,
+          "solver_nodes": 521,
+          "outer_radius_fraction": 9.493891446973358,
+          "mass_times_outer_radius": 1.1773166707426332,
+          "minimum_fraction": 0.0001365763855821779,
+          "maximum_fraction": 0.5039414456939492,
+          "minimum_density_coupling_transition": 0.9999999925550183,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC02487",
+      "points": 17,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 16222.361410427946,
+        "chi2_holdout": 16756.71792320891,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 15977.687637896686,
+        "chi2_holdout": 16504.263807439835,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.70464948986356e-05,
+          "solver_nodes": 532,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 23.48206302587912,
+          "minimum_fraction": 7.467467932281594e-13,
+          "maximum_fraction": 0.948683297974784,
+          "minimum_density_coupling_transition": 0.9999999985841923,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC02885",
+      "points": 19,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 788.2893300480716,
+        "chi2_holdout": 663.6356305780886,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 735.4829547808486,
+        "chi2_holdout": 618.7446988774628,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.568740786033955e-05,
+          "solver_nodes": 608,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 21.63867141486522,
+          "minimum_fraction": 4.4809414685544595e-32,
+          "maximum_fraction": 0.9155609409207549,
+          "minimum_density_coupling_transition": 0.9999999749005049,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC02916",
+      "points": 43,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1454.9119821906506,
+        "chi2_holdout": 1805.365588609981,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1439.4199774600154,
+        "chi2_holdout": 1793.3902537117544,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.937645969585296e-05,
+          "solver_nodes": 544,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 11.101249004521106,
+          "minimum_fraction": 8.579238865094066e-35,
+          "maximum_fraction": 0.8981504092568364,
+          "minimum_density_coupling_transition": 0.9999996666408076,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC02953",
+      "points": 115,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 62121.02750543125,
+        "chi2_holdout": 52662.0707250424,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 60531.32432602113,
+        "chi2_holdout": 51660.667332358884,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.504102174102439e-05,
+          "solver_nodes": 650,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 18.22649803663347,
+          "minimum_fraction": 9.863685601058896e-49,
+          "maximum_fraction": 0.9486832980020474,
+          "minimum_density_coupling_transition": 0.9999968935273279,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC03205",
+      "points": 48,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 7493.903630013566,
+        "chi2_holdout": 6601.349797895931,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 6799.000777463433,
+        "chi2_holdout": 5176.336306972957,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.963189238027504e-05,
+          "solver_nodes": 560,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 11.697210793184874,
+          "minimum_fraction": 2.5894382031137814e-31,
+          "maximum_fraction": 0.9486435721627424,
+          "minimum_density_coupling_transition": 0.9999996415790741,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC03546",
+      "points": 30,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 5861.5818716207,
+        "chi2_holdout": 4645.8053648060995,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 4389.192692059978,
+        "chi2_holdout": 3721.6995812384607,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.057005645427648e-05,
+          "solver_nodes": 529,
+          "outer_radius_fraction": 2.171070220024038,
+          "mass_times_outer_radius": 8.539197589530314,
+          "minimum_fraction": 4.812495337733422e-26,
+          "maximum_fraction": 0.9482536570514233,
+          "minimum_density_coupling_transition": 0.999999781853682,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC03580",
+      "points": 47,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 7296.645327501939,
+        "chi2_holdout": 8597.436409974394,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 5399.393573873417,
+        "chi2_holdout": 6908.68903932062,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.7684972594267e-05,
+          "solver_nodes": 840,
+          "outer_radius_fraction": 2.2649808769882718,
+          "mass_times_outer_radius": 7.905257843745819,
+          "minimum_fraction": 3.8456942298032445e-18,
+          "maximum_fraction": 0.9444925057738666,
+          "minimum_density_coupling_transition": 0.9999994656686522,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC04278",
+      "points": 25,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 468.3879162924749,
+        "chi2_holdout": 567.7559897306729,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 428.31104930651463,
+        "chi2_holdout": 479.1916431226335,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.836610428065811e-05,
+          "solver_nodes": 550,
+          "outer_radius_fraction": 6.116649107818031,
+          "mass_times_outer_radius": 1.9544041010591109,
+          "minimum_fraction": 0.0003937480306693475,
+          "maximum_fraction": 0.3879988721920868,
+          "minimum_density_coupling_transition": 0.9999999982417687,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC04305",
+      "points": 22,
+      "baryons_only": {
+        "upsilon_disk": 0.7646170281041691,
+        "chi2_train": 16.48762638831306,
+        "chi2_holdout": 17.391912980337594,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.4556562054016315,
+        "chi2_train": 123.84003899440859,
+        "chi2_holdout": 159.58001396220203,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.374196808282866e-05,
+          "solver_nodes": 550,
+          "outer_radius_fraction": 7.2011562556707664,
+          "mass_times_outer_radius": 1.6126024869725397,
+          "minimum_fraction": 0.005325577595123155,
+          "maximum_fraction": 0.6397224099141394,
+          "minimum_density_coupling_transition": 0.9999999989179071,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC04325",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 617.2198092172396,
+        "chi2_holdout": 710.716033484918,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 529.115964254774,
+        "chi2_holdout": 542.8486713612463,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.029896363286076e-05,
+          "solver_nodes": 523,
+          "outer_radius_fraction": 7.123503136190094,
+          "mass_times_outer_radius": 1.6330521561913944,
+          "minimum_fraction": 0.00014996656396377338,
+          "maximum_fraction": 0.5500686316392264,
+          "minimum_density_coupling_transition": 0.9999999983618735,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC04483",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 56.927368067220115,
+        "chi2_holdout": 139.21808219668605,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 26.107029469746422,
+        "chi2_holdout": 102.06660738627045,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.470139296247815e-05,
+          "solver_nodes": 540,
+          "outer_radius_fraction": 29.28957233991953,
+          "mass_times_outer_radius": 0.35348713935448783,
+          "minimum_fraction": 0.2769940233750851,
+          "maximum_fraction": 0.7818979903174909,
+          "minimum_density_coupling_transition": 0.9999999955289884,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC04499",
+      "points": 9,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 396.7444815421878,
+        "chi2_holdout": 296.9246379734996,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 227.17408261827123,
+        "chi2_holdout": 193.8291022042431,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.9987349412344008e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 5.184643341235041,
+          "mass_times_outer_radius": 2.389689917289017,
+          "minimum_fraction": 0.0004204997869620597,
+          "maximum_fraction": 0.5677297238329359,
+          "minimum_density_coupling_transition": 0.9999999983090115,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05005",
+      "points": 11,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 66.68562895829753,
+        "chi2_holdout": 67.13765662577055,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 39.09882738512602,
+        "chi2_holdout": 46.793354083412375,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.248429851777275e-05,
+          "solver_nodes": 693,
+          "outer_radius_fraction": 2.196448183547802,
+          "mass_times_outer_radius": 8.358071947877603,
+          "minimum_fraction": 5.5301252177963466e-05,
+          "maximum_fraction": 0.8826601763710603,
+          "minimum_density_coupling_transition": 0.9999999992276436,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05253",
+      "points": 73,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 7954.958407962879,
+        "chi2_holdout": 5466.605197903812,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 7875.824209636307,
+        "chi2_holdout": 5497.453198166376,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.179500203770354e-05,
+          "solver_nodes": 585,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 15.568041038182363,
+          "minimum_fraction": 7.330152561104712e-39,
+          "maximum_fraction": 0.9336418484230469,
+          "minimum_density_coupling_transition": 0.9999964305338025,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05414",
+      "points": 6,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 91.78434858102581,
+        "chi2_holdout": 134.99187926835523,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 49.116102812118584,
+        "chi2_holdout": 37.140932526433055,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.252118496997641e-05,
+          "solver_nodes": 524,
+          "outer_radius_fraction": 9.328560226594313,
+          "mass_times_outer_radius": 1.2006877212784672,
+          "minimum_fraction": 0.002482593753410171,
+          "maximum_fraction": 0.5234015015489349,
+          "minimum_density_coupling_transition": 0.9999999970508282,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05716",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 12852.155911083379,
+        "chi2_holdout": 13286.58009221988,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 9291.929206803023,
+        "chi2_holdout": 9047.748372661155,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.283197990036007e-05,
+          "solver_nodes": 560,
+          "outer_radius_fraction": 3.7672095821586606,
+          "mass_times_outer_radius": 3.613748689103318,
+          "minimum_fraction": 0.005455047624851262,
+          "maximum_fraction": 0.8525230898914526,
+          "minimum_density_coupling_transition": 0.9999999988004393,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05721",
+      "points": 23,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 873.4339763970796,
+        "chi2_holdout": 744.1814588064378,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 619.1666684311289,
+        "chi2_holdout": 544.6686622440361,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.034041835520621e-05,
+          "solver_nodes": 543,
+          "outer_radius_fraction": 6.0786917702229415,
+          "mass_times_outer_radius": 1.969011007644007,
+          "minimum_fraction": 1.667112404593807e-05,
+          "maximum_fraction": 0.7296128340720809,
+          "minimum_density_coupling_transition": 0.9999998920386065,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05750",
+      "points": 11,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 67.71174260226164,
+        "chi2_holdout": 42.146373746346455,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 58.57939759384037,
+        "chi2_holdout": 40.75817728741755,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.100842458946938e-05,
+          "solver_nodes": 897,
+          "outer_radius_fraction": 2.498047375549349,
+          "mass_times_outer_radius": 6.675356309297561,
+          "minimum_fraction": 0.0003193973543998034,
+          "maximum_fraction": 0.8633902891984863,
+          "minimum_density_coupling_transition": 0.9999999985629151,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05764",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 9948.01596108566,
+        "chi2_holdout": 10661.762962718465,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 6219.67207489014,
+        "chi2_holdout": 6475.875227176319,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.991677350314385e-05,
+          "solver_nodes": 533,
+          "outer_radius_fraction": 10.455906776602935,
+          "mass_times_outer_radius": 1.0575400367464844,
+          "minimum_fraction": 0.05908763558307287,
+          "maximum_fraction": 0.7384013971324412,
+          "minimum_density_coupling_transition": 0.9999999986515766,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05829",
+      "points": 11,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 113.51356047245278,
+        "chi2_holdout": 102.23491888766705,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 65.21540120146243,
+        "chi2_holdout": 71.77605410944716,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.878714626200995e-05,
+          "solver_nodes": 533,
+          "outer_radius_fraction": 5.953745662996039,
+          "mass_times_outer_radius": 2.018674490032654,
+          "minimum_fraction": 0.00786308709242985,
+          "maximum_fraction": 0.5340930881181833,
+          "minimum_density_coupling_transition": 0.9999999997729792,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05918",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 92.91711228189853,
+        "chi2_holdout": 107.29264089162041,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 35.89939425498413,
+        "chi2_holdout": 35.86944943242643,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.219640842054852e-05,
+          "solver_nodes": 540,
+          "outer_radius_fraction": 8.674973661727048,
+          "mass_times_outer_radius": 1.3029360673727404,
+          "minimum_fraction": 0.09407235834024845,
+          "maximum_fraction": 0.6740189727854314,
+          "minimum_density_coupling_transition": 0.9999999994742483,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05986",
+      "points": 15,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1810.9547770664133,
+        "chi2_holdout": 1660.4305932409743,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1302.478471184948,
+        "chi2_holdout": 1191.6913060272634,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.2744862752603613e-05,
+          "solver_nodes": 521,
+          "outer_radius_fraction": 4.637660205239387,
+          "mass_times_outer_radius": 2.7490198192774637,
+          "minimum_fraction": 3.2470904007861255e-06,
+          "maximum_fraction": 0.8227196665412773,
+          "minimum_density_coupling_transition": 0.9999999968062132,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC05999",
+      "points": 5,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 158.6740370168912,
+        "chi2_holdout": 158.58148485114413,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 84.04055905295732,
+        "chi2_holdout": 145.5115754419915,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.644748536180094e-05,
+          "solver_nodes": 518,
+          "outer_radius_fraction": 3.1103811671579917,
+          "mass_times_outer_radius": 4.738480496140325,
+          "minimum_fraction": 0.0012244261432144867,
+          "maximum_fraction": 0.5151623028829106,
+          "minimum_density_coupling_transition": 0.999999999805526,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06399",
+      "points": 9,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 247.663725343115,
+        "chi2_holdout": 203.5996245370398,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 161.16997540902204,
+        "chi2_holdout": 151.6336504303461,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.791086886449036e-05,
+          "solver_nodes": 524,
+          "outer_radius_fraction": 5.360558284242372,
+          "mass_times_outer_radius": 2.293284333828703,
+          "minimum_fraction": 0.0003115003509077017,
+          "maximum_fraction": 0.6225084620855773,
+          "minimum_density_coupling_transition": 0.9999999979329257,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06446",
+      "points": 17,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 708.2046767476197,
+        "chi2_holdout": 659.6531018749936,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 574.2266138968688,
+        "chi2_holdout": 548.6938975294757,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.908194677241189e-05,
+          "solver_nodes": 536,
+          "outer_radius_fraction": 4.349352498170511,
+          "mass_times_outer_radius": 2.9856517059527823,
+          "minimum_fraction": 0.0004314787912973219,
+          "maximum_fraction": 0.7138300170600883,
+          "minimum_density_coupling_transition": 0.9999999961060686,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06614",
+      "points": 13,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 80.95507664129227,
+        "chi2_holdout": 181.8488045769988,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 79.62884562227117,
+        "chi2_holdout": 175.1461181540147,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.322315417730695e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 18.869201926368905,
+          "minimum_fraction": 1.337828639244622e-11,
+          "maximum_fraction": 0.9294254655413008,
+          "minimum_density_coupling_transition": 0.999999997494744,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06628",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.6640723490885417,
+        "chi2_train": 1.1844622075812195,
+        "chi2_holdout": 1.1999552985426876,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.49586116169562056,
+        "chi2_train": 13.614131618831747,
+        "chi2_holdout": 3.208393382798981,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.029630374874319e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 5.4512851146037224,
+          "mass_times_outer_radius": 2.246542232757035,
+          "minimum_fraction": 0.0014279425284494717,
+          "maximum_fraction": 0.4894361583408659,
+          "minimum_density_coupling_transition": 0.999999999420961,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06667",
+      "points": 9,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 939.6199630975835,
+        "chi2_holdout": 902.4316296017766,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 622.1981219835993,
+        "chi2_holdout": 659.242450733953,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.3370937268076125e-05,
+          "solver_nodes": 537,
+          "outer_radius_fraction": 5.360558284242372,
+          "mass_times_outer_radius": 2.293284333828703,
+          "minimum_fraction": 0.022773773138243827,
+          "maximum_fraction": 0.6535340774496133,
+          "minimum_density_coupling_transition": 0.9999999998659388,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06786",
+      "points": 45,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 21944.749609138773,
+        "chi2_holdout": 17987.5861698322,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 19884.103939310062,
+        "chi2_holdout": 16533.19701474248,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.087395746791764e-05,
+          "solver_nodes": 551,
+          "outer_radius_fraction": 2.0052975780118247,
+          "mass_times_outer_radius": 9.947303384314306,
+          "minimum_fraction": 5.584853234352959e-30,
+          "maximum_fraction": 0.9486254916838648,
+          "minimum_density_coupling_transition": 0.9999981602836711,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06787",
+      "points": 71,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 37307.14231079819,
+        "chi2_holdout": 37417.16842297504,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 34917.16516498385,
+        "chi2_holdout": 35269.879451476525,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.303877425252428e-05,
+          "solver_nodes": 658,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 10.864617117845787,
+          "minimum_fraction": 1.2032992980153191e-34,
+          "maximum_fraction": 0.9474096272587182,
+          "minimum_density_coupling_transition": 0.9999929135575585,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06818",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 52.071365611610815,
+        "chi2_holdout": 81.45708011578427,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 24.977608520825072,
+        "chi2_holdout": 27.191353162085438,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.592807466982577e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 5.904066265229603,
+          "mass_times_outer_radius": 2.0391241592515086,
+          "minimum_fraction": 0.0010122503171869073,
+          "maximum_fraction": 0.676621045862206,
+          "minimum_density_coupling_transition": 0.9999999969095736,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06917",
+      "points": 11,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 425.53769496606316,
+        "chi2_holdout": 426.32564652094936,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 370.1906516365362,
+        "chi2_holdout": 395.8978628536131,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 3.485268468878283e-05,
+          "solver_nodes": 510,
+          "outer_radius_fraction": 4.269377510153068,
+          "mass_times_outer_radius": 3.0586862388772635,
+          "minimum_fraction": 1.9986728928599587e-05,
+          "maximum_fraction": 0.4379302506689766,
+          "minimum_density_coupling_transition": 0.9999999987580159,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06923",
+      "points": 6,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 35.353213072459596,
+        "chi2_holdout": 58.36781585515695,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 26.67558865143223,
+        "chi2_holdout": 31.879812126946774,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.983740601064993e-05,
+          "solver_nodes": 511,
+          "outer_radius_fraction": 7.633795064205936,
+          "mass_times_outer_radius": 1.507432759561287,
+          "minimum_fraction": 9.723869519766043e-05,
+          "maximum_fraction": 0.4679718174172205,
+          "minimum_density_coupling_transition": 0.9999999956086776,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06930",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 173.65689419805608,
+        "chi2_holdout": 187.06385253171425,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 120.90060941389002,
+        "chi2_holdout": 140.24492383518606,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.3622659960871e-05,
+          "solver_nodes": 509,
+          "outer_radius_fraction": 3.060829773106721,
+          "mass_times_outer_radius": 4.852414367502515,
+          "minimum_fraction": 3.457844047670088e-06,
+          "maximum_fraction": 0.8769997961367257,
+          "minimum_density_coupling_transition": 0.9999999987266377,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06973",
+      "points": 9,
+      "baryons_only": {
+        "upsilon_disk": 0.3151270900764762,
+        "chi2_train": 275.90962326006496,
+        "chi2_holdout": 238.60574969825817,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3043343580479193,
+        "chi2_train": 238.6134591596346,
+        "chi2_holdout": 188.75507954396534,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.229078300846177e-05,
+          "solver_nodes": 511,
+          "outer_radius_fraction": 5.360558284242372,
+          "mass_times_outer_radius": 2.293284333828703,
+          "minimum_fraction": 0.00043108410566956954,
+          "maximum_fraction": 0.8288833107469729,
+          "minimum_density_coupling_transition": 0.9999999964638668,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC06983",
+      "points": 17,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 733.7160440957808,
+        "chi2_holdout": 642.4221411276303,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 638.3974024531618,
+        "chi2_holdout": 558.8841928036823,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.552552763913223e-05,
+          "solver_nodes": 520,
+          "outer_radius_fraction": 3.1830601104147087,
+          "mass_times_outer_radius": 4.580725905023446,
+          "minimum_fraction": 3.038602642841589e-05,
+          "maximum_fraction": 0.8143623800557986,
+          "minimum_density_coupling_transition": 0.9999999978409124,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07089",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 68.0192692400482,
+        "chi2_holdout": 60.57555792785617,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 37.46836743540764,
+        "chi2_holdout": 28.202786587732593,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.978474226867531e-05,
+          "solver_nodes": 525,
+          "outer_radius_fraction": 4.736941324378016,
+          "mass_times_outer_radius": 2.6759852863529825,
+          "minimum_fraction": 7.446555516644992e-05,
+          "maximum_fraction": 0.6183009168890043,
+          "minimum_density_coupling_transition": 0.9999999984493655,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07125",
+      "points": 13,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 346.3666166120147,
+        "chi2_holdout": 312.4779176249775,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 183.17217862266898,
+        "chi2_holdout": 200.7443608358892,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 3.314638902865275e-05,
+          "solver_nodes": 530,
+          "outer_radius_fraction": 2.83246159161149,
+          "mass_times_outer_radius": 5.457140300117217,
+          "minimum_fraction": 0.0002446503058364384,
+          "maximum_fraction": 0.8933774980045509,
+          "minimum_density_coupling_transition": 0.9999999986734833,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07151",
+      "points": 11,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 360.47019899770385,
+        "chi2_holdout": 300.75156566268504,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 285.3558177833443,
+        "chi2_holdout": 264.7336657496255,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.59361569333967e-05,
+          "solver_nodes": 519,
+          "outer_radius_fraction": 7.223705914782296,
+          "mass_times_outer_radius": 1.6067597243385814,
+          "minimum_fraction": 2.7243802734460148e-05,
+          "maximum_fraction": 0.43661998938720503,
+          "minimum_density_coupling_transition": 0.999999992126498,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07232",
+      "points": 4,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 9.726497657996202,
+        "chi2_holdout": 33.10686522176449,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 0.4936743078029814,
+        "chi2_holdout": 1.3971784424286466,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.182978854563727e-05,
+          "solver_nodes": 523,
+          "outer_radius_fraction": 42.744368940612965,
+          "mass_times_outer_radius": 0.23955326799229754,
+          "minimum_fraction": 0.04345063340904978,
+          "maximum_fraction": 0.6320235312324544,
+          "minimum_density_coupling_transition": 0.9999999722622518,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07261",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 89.72451536595108,
+        "chi2_holdout": 59.332429875422555,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 52.11804927147625,
+        "chi2_holdout": 42.89447292665987,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 3.80365629245829e-05,
+          "solver_nodes": 515,
+          "outer_radius_fraction": 6.131991384003393,
+          "mass_times_outer_radius": 1.9485613384251521,
+          "minimum_fraction": 0.00022441033999395492,
+          "maximum_fraction": 0.5554842276551669,
+          "minimum_density_coupling_transition": 0.9999999940493836,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07323",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 64.77189603146815,
+        "chi2_holdout": 85.13209223069714,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 48.057327336286235,
+        "chi2_holdout": 44.82399141424318,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.44711391268238e-05,
+          "solver_nodes": 517,
+          "outer_radius_fraction": 6.881509025997015,
+          "mass_times_outer_radius": 1.7002439264819171,
+          "minimum_fraction": 1.2383538783978176e-05,
+          "maximum_fraction": 0.43103251695027567,
+          "minimum_density_coupling_transition": 0.9999999959669446,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07399",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1328.0434283852337,
+        "chi2_holdout": 1370.4387885232582,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1190.7582820388006,
+        "chi2_holdout": 1159.1131316165254,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.44820942914051e-05,
+          "solver_nodes": 527,
+          "outer_radius_fraction": 6.584075453719842,
+          "mass_times_outer_radius": 1.7908067473082734,
+          "minimum_fraction": 0.0005815646949787758,
+          "maximum_fraction": 0.6050980071171411,
+          "minimum_density_coupling_transition": 0.9999999934573596,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07524",
+      "points": 31,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1233.2133421195567,
+        "chi2_holdout": 1132.56741422453,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 950.1683354243303,
+        "chi2_holdout": 933.395088643414,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 7.550504374774556e-05,
+          "solver_nodes": 550,
+          "outer_radius_fraction": 4.202093782161144,
+          "mass_times_outer_radius": 3.1229566278508063,
+          "minimum_fraction": 0.0001923638101688469,
+          "maximum_fraction": 0.5358288918870483,
+          "minimum_density_coupling_transition": 0.9999999973603153,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07559",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 23.718791404897626,
+        "chi2_holdout": 17.86209575299516,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.362977751668096,
+        "chi2_train": 22.063313889728377,
+        "chi2_holdout": 4.064932903243469,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.296750899873205e-05,
+          "solver_nodes": 535,
+          "outer_radius_fraction": 14.529795466918037,
+          "mass_times_outer_radius": 0.7391094731957473,
+          "minimum_fraction": 0.14147199856502918,
+          "maximum_fraction": 0.6548783769331371,
+          "minimum_density_coupling_transition": 0.9999999984625989,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07577",
+      "points": 9,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1.7883009701768422,
+        "chi2_holdout": 0.5020872950388214,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 68.66905558933553,
+        "chi2_holdout": 56.444921268934976,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.962076526722902e-05,
+          "solver_nodes": 528,
+          "outer_radius_fraction": 21.2546642197057,
+          "mass_times_outer_radius": 0.4937134425694913,
+          "minimum_fraction": 0.45591795684366004,
+          "maximum_fraction": 0.8110700563749007,
+          "minimum_density_coupling_transition": 0.99999999966111,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07603",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 511.02357911960246,
+        "chi2_holdout": 600.5917261901553,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 220.3100866615785,
+        "chi2_holdout": 235.15965668244246,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.822296722085482e-05,
+          "solver_nodes": 536,
+          "outer_radius_fraction": 9.328560226594313,
+          "mass_times_outer_radius": 1.2006877212784672,
+          "minimum_fraction": 0.005107029140475588,
+          "maximum_fraction": 0.7743222202123018,
+          "minimum_density_coupling_transition": 0.9999999900618183,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07608",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 80.9335684475979,
+        "chi2_holdout": 98.75123463515101,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 52.85400579946888,
+        "chi2_holdout": 50.63792880133292,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.605247247978538e-05,
+          "solver_nodes": 540,
+          "outer_radius_fraction": 8.161167893577954,
+          "mass_times_outer_radius": 1.3964202695160763,
+          "minimum_fraction": 0.03537836894748103,
+          "maximum_fraction": 0.5629851280185015,
+          "minimum_density_coupling_transition": 0.9999999994139219,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07690",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 56.043979015827745,
+        "chi2_holdout": 45.67997378310625,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 18.01308867117676,
+        "chi2_holdout": 18.908717066938,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 1.9452402508757332e-05,
+          "solver_nodes": 523,
+          "outer_radius_fraction": 9.288228215811774,
+          "mass_times_outer_radius": 1.2065304839124256,
+          "minimum_fraction": 0.0014891907595494325,
+          "maximum_fraction": 0.7322896223788811,
+          "minimum_density_coupling_transition": 0.9999999898474569,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC07866",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 19.01967749646998,
+        "chi2_holdout": 13.73121856592083,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3648655152652665,
+        "chi2_train": 10.10731911317428,
+        "chi2_holdout": 7.570998368513495,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.663175846727718e-05,
+          "solver_nodes": 540,
+          "outer_radius_fraction": 15.754475229009754,
+          "mass_times_outer_radius": 0.6777604655391833,
+          "minimum_fraction": 0.18792135510242688,
+          "maximum_fraction": 0.7031072817990741,
+          "minimum_density_coupling_transition": 0.9999999995558926,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC08286",
+      "points": 17,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 3248.1708135167128,
+        "chi2_holdout": 3042.83040920245,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 2058.6693656655098,
+        "chi2_holdout": 2178.064339106217,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 5.072217865994425e-05,
+          "solver_nodes": 536,
+          "outer_radius_fraction": 5.257510265087393,
+          "mass_times_outer_radius": 2.3487905788513075,
+          "minimum_fraction": 0.000502648851745164,
+          "maximum_fraction": 0.6990506366751464,
+          "minimum_density_coupling_transition": 0.9999999971172755,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC08490",
+      "points": 30,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1781.9647896005176,
+        "chi2_holdout": 1864.052261299307,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1142.6873135062147,
+        "chi2_holdout": 1115.3057594925033,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.438093873089433e-05,
+          "solver_nodes": 547,
+          "outer_radius_fraction": 4.3724514809165145,
+          "mass_times_outer_radius": 2.965202036733928,
+          "minimum_fraction": 6.547105275291195e-05,
+          "maximum_fraction": 0.8527882764881657,
+          "minimum_density_coupling_transition": 0.9999999812511365,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC08550",
+      "points": 11,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 963.8763923689365,
+        "chi2_holdout": 845.8877572546387,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 478.1445699884371,
+        "chi2_holdout": 472.8751017297371,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.034851693655473e-05,
+          "solver_nodes": 537,
+          "outer_radius_fraction": 7.386265397631086,
+          "mass_times_outer_radius": 1.5658603859008722,
+          "minimum_fraction": 0.010801974417039296,
+          "maximum_fraction": 0.6482016119560593,
+          "minimum_density_coupling_transition": 0.9999999956111096,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC08699",
+      "points": 41,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1677.195470228499,
+        "chi2_holdout": 1641.478475615427,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1579.2704860395718,
+        "chi2_holdout": 1445.9718066392784,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.721501621050163e-05,
+          "solver_nodes": 583,
+          "outer_radius_fraction": 2.331921499272476,
+          "mass_times_outer_radius": 7.507949984636642,
+          "minimum_fraction": 2.7221260914276937e-27,
+          "maximum_fraction": 0.9446627448295364,
+          "minimum_density_coupling_transition": 0.9999984174296038,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC08837",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 33.03504807042184,
+        "chi2_holdout": 43.53674869095867,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 5.001991828864593,
+        "chi2_holdout": 15.779903612009974,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.533023805212409e-05,
+          "solver_nodes": 532,
+          "outer_radius_fraction": 9.150091078881577,
+          "mass_times_outer_radius": 1.2269801531312805,
+          "minimum_fraction": 0.01344491660812127,
+          "maximum_fraction": 0.5508643053083122,
+          "minimum_density_coupling_transition": 0.9999999993611237,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC09037",
+      "points": 22,
+      "baryons_only": {
+        "upsilon_disk": 0.7275550337665077,
+        "chi2_train": 260.1927557083568,
+        "chi2_holdout": 253.13767571590225,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.718424184210923,
+        "chi2_train": 243.410400892269,
+        "chi2_holdout": 233.07599317306457,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 2.654218269159607e-05,
+          "solver_nodes": 711,
+          "outer_radius_fraction": 2.224262608415688,
+          "mass_times_outer_radius": 8.16818216227395,
+          "minimum_fraction": 8.149941822864413e-13,
+          "maximum_fraction": 0.6379784362015829,
+          "minimum_density_coupling_transition": 0.9999999953322627,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC09133",
+      "points": 68,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 34759.298833275265,
+        "chi2_holdout": 47045.902341597925,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 35285.657344455954,
+        "chi2_holdout": 48006.60657443251,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.818695952617896e-05,
+          "solver_nodes": 601,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 31.641481044202138,
+          "minimum_fraction": 6.1990673692963895e-37,
+          "maximum_fraction": 0.9477096094080077,
+          "minimum_density_coupling_transition": 0.9999988233553208,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC09992",
+      "points": 5,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 6.325176963447184,
+        "chi2_holdout": 3.332506244229644,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.6240271979083236,
+        "chi2_train": 11.030707138453701,
+        "chi2_holdout": 4.455453026718612,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.0195439913707176e-05,
+          "solver_nodes": 536,
+          "outer_radius_fraction": 9.79958419827831,
+          "mass_times_outer_radius": 1.1364173323049238,
+          "minimum_fraction": 0.04884258827313767,
+          "maximum_fraction": 0.6935411549068173,
+          "minimum_density_coupling_transition": 0.999999998856056,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC10310",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 99.7905742412447,
+        "chi2_holdout": 81.35933852151237,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 60.66236040280667,
+        "chi2_holdout": 57.74325961288908,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.537586592115821e-05,
+          "solver_nodes": 522,
+          "outer_radius_fraction": 5.422530042803957,
+          "mass_times_outer_radius": 2.261149139341931,
+          "minimum_fraction": 0.0006181480753374084,
+          "maximum_fraction": 0.6386646152130112,
+          "minimum_density_coupling_transition": 0.999999998398803,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC11455",
+      "points": 36,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 534.0843764687663,
+        "chi2_holdout": 425.0863422746481,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.7985857560635355,
+        "chi2_train": 525.5779061852345,
+        "chi2_holdout": 418.66052786186094,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.944434209434651e-05,
+          "solver_nodes": 577,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 12.249351862093949,
+          "minimum_fraction": 1.5739118031518338e-36,
+          "maximum_fraction": 0.9486074909274157,
+          "minimum_density_coupling_transition": 0.999999964029544,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC11557",
+      "points": 12,
+      "baryons_only": {
+        "upsilon_disk": 0.5878456591679997,
+        "chi2_train": 8.899828940825147,
+        "chi2_holdout": 11.746108123257253,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.509982176727498,
+        "chi2_train": 9.535869417267243,
+        "chi2_holdout": 6.554327445985962,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 1.4858465969025107e-05,
+          "solver_nodes": 511,
+          "outer_radius_fraction": 4.241513497282446,
+          "mass_times_outer_radius": 3.084978670730077,
+          "minimum_fraction": 4.2384524939928625e-08,
+          "maximum_fraction": 0.7664530973729381,
+          "minimum_density_coupling_transition": 0.9999999864885962,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC11820",
+      "points": 10,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 4055.2725507326168,
+        "chi2_holdout": 6760.59886910481,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1884.6359905523839,
+        "chi2_holdout": 3252.0479281164617,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 9.360474274941816e-05,
+          "solver_nodes": 839,
+          "outer_radius_fraction": 3.163740994393339,
+          "mass_times_outer_radius": 4.621625243461156,
+          "minimum_fraction": 0.000259992025490011,
+          "maximum_fraction": 0.8119707878191695,
+          "minimum_density_coupling_transition": 0.9999999971123836,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC11914",
+      "points": 65,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1501.886939039926,
+        "chi2_holdout": 1649.9609740065434,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1460.6158558484458,
+        "chi2_holdout": 1621.3506864996853,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 4.787650597512347e-05,
+          "solver_nodes": 564,
+          "outer_radius_fraction": 4.482236269715425,
+          "mass_times_outer_radius": 2.871717834590591,
+          "minimum_fraction": 1.0962976117567702e-40,
+          "maximum_fraction": 0.44496766771396845,
+          "minimum_density_coupling_transition": 0.9999992601617809,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC12506",
+      "points": 31,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 794.1435959233754,
+        "chi2_holdout": 702.6804571310101,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 746.2529305951232,
+        "chi2_holdout": 668.2927980803144,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.35567398400081e-05,
+          "solver_nodes": 672,
+          "outer_radius_fraction": 2.0,
+          "mass_times_outer_radius": 14.603985203579214,
+          "minimum_fraction": 6.945468168819506e-21,
+          "maximum_fraction": 0.6569721952879791,
+          "minimum_density_coupling_transition": 0.9999999938673387,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC12632",
+      "points": 15,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 762.8743227177861,
+        "chi2_holdout": 701.685592520836,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 472.36297795699727,
+        "chi2_holdout": 481.6980775054087,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.166713607080917e-05,
+          "solver_nodes": 537,
+          "outer_radius_fraction": 4.211105303124074,
+          "mass_times_outer_radius": 3.1141924838998682,
+          "minimum_fraction": 0.0017735259409094866,
+          "maximum_fraction": 0.6216235732372127,
+          "minimum_density_coupling_transition": 0.999999999276364,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGC12732",
+      "points": 16,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 1051.4448093989329,
+        "chi2_holdout": 1152.3498726937771,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 841.7535941941144,
+        "chi2_holdout": 831.0469546479243,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.718247634634337e-05,
+          "solver_nodes": 534,
+          "outer_radius_fraction": 3.2227521124222487,
+          "mass_times_outer_radius": 4.498927228148028,
+          "minimum_fraction": 0.0002958135177753748,
+          "maximum_fraction": 0.5790548247282531,
+          "minimum_density_coupling_transition": 0.9999999987733812,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGCA281",
+      "points": 7,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 90.13269976175557,
+        "chi2_holdout": 71.66201805806199,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.3,
+        "chi2_train": 15.917478964183022,
+        "chi2_holdout": 8.289468014726268,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 6.518795344244251e-05,
+          "solver_nodes": 539,
+          "outer_radius_fraction": 32.69479864009503,
+          "mass_times_outer_radius": 0.3155091822337578,
+          "minimum_fraction": 0.24670216736430697,
+          "maximum_fraction": 0.7892182637762033,
+          "minimum_density_coupling_transition": 0.9999999963504977,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGCA442",
+      "points": 8,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 490.80214197181124,
+        "chi2_holdout": 3589.3968193862033,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 149.8911625370472,
+        "chi2_holdout": 1986.069407299329,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.352300962317924e-05,
+          "solver_nodes": 541,
+          "outer_radius_fraction": 6.407643369874033,
+          "mass_times_outer_radius": 1.8492343736478583,
+          "minimum_fraction": 0.03315714682803198,
+          "maximum_fraction": 0.9133359964692302,
+          "minimum_density_coupling_transition": 0.9999999992847668,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    },
+    {
+      "galaxy": "UGCA444",
+      "points": 36,
+      "baryons_only": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 219.8893548939579,
+        "chi2_holdout": 217.64274671824512,
+        "solver_diagnostics": null
+      },
+      "symmetron": {
+        "upsilon_disk": 0.8,
+        "chi2_train": 25.634308666443996,
+        "chi2_holdout": 29.058027759093743,
+        "solver_diagnostics": {
+          "maximum_bvp_rms_residual": 8.828553499851303e-05,
+          "solver_nodes": 580,
+          "outer_radius_fraction": 14.065031500497184,
+          "mass_times_outer_radius": 0.7654019050485606,
+          "minimum_fraction": 0.17874647735374696,
+          "maximum_fraction": 0.8389671184096632,
+          "minimum_density_coupling_transition": 0.9999999991383923,
+          "maximum_density_coupling_transition": 1.0
+        }
+      },
+      "status": "complete"
+    }
+  ],
+  "totals": {
+    "baryons_only": {
+      "galaxies": 172,
+      "holdout_points": 1614,
+      "chi2_holdout": 599668.044263877,
+      "chi2_per_point": 371.54153919694977
+    },
+    "symmetron": {
+      "galaxies": 172,
+      "holdout_points": 1614,
+      "chi2_holdout": 487329.6806077902,
+      "chi2_per_point": 301.93908340011785
+    }
+  },
+  "scope": "The official Sigma cosmology is frozen by hash. This pilot tests only the local second sector and does not claim a CMB likelihood."
+}
